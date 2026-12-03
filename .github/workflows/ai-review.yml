@@ -17,15 +17,18 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Configurar Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: "24"
-
       - name: Obtener el diff del PR
         run: |
           git fetch origin ${{ github.base_ref }}
           git diff origin/${{ github.base_ref }}...HEAD > pr_diff.txt
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+
+      - name: Instalar dependencias
+        run: pip install requests
 
       - name: Generar resumen con IA y comentar
         env:
@@ -33,44 +36,45 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
         run: |
-          node -e '
-          const fs = require("node:fs");
-          const { execFileSync } = require("node:child_process");
+          python -c '
+          import os, requests, sys, json
 
-          function postComment(text) {
-            const prNum = process.env.PR_NUMBER;
-            fs.writeFileSync("comment.txt", text, "utf8");
-            execFileSync("gh", ["pr", "comment", prNum, "-F", "comment.txt"], { stdio: "inherit" });
-          }
+          def post_comment(text):
+              pr_num = os.environ.get("PR_NUMBER")
+              with open("comment.txt", "w") as f:
+                  f.write(text)
+              os.system(f"gh pr comment {pr_num} -F comment.txt")
 
-          (async () => {
-            try {
-              const diff = fs.readFileSync("pr_diff.txt", "utf8");
-              const token = process.env.OLLAMA_API_TOKEN;
-              if (!token) throw new Error("Falta el token");
+          try:
+              with open("pr_diff.txt", "r") as f:
+                  diff = f.read()
 
-              const response = await fetch("https://ollama.com/api/chat", {
-                method: "POST",
-                headers: {
-                  "Authorization": `Bearer ${token}`,
+              token = os.environ.get("OLLAMA_API_TOKEN")
+              if not token:
+                  raise ValueError("Falta el token")
+
+              url = "https://ollama.com/api/chat"
+
+              headers = {
+                  "Authorization": f"Bearer {token}",
                   "Content-Type": "application/json"
-                },
-                body: JSON.stringify({
-                  model: "beam:cloud",
-                  messages: [
-                    { role: "system", content: "Eres un asistente experto. Resume en lenguaje natural los siguientes cambios de código." },
-                    { role: "user", content: diff.slice(0, 3000) }
-                  ],
-                  stream: false
-                }),
-                signal: AbortSignal.timeout(30000)
-              });
+              }
 
-              if (!response.ok) throw new Error(`HTTP ${response.status}`);
-              const data = await response.json();
-              postComment(data.message.content);
-            } catch (err) {
-              postComment("La IA ha fallado");
-            }
-          })();
+              payload = {
+                  "model": "beam:cloud",
+                  "messages": [
+                      {"role": "system", "content": "Eres un asistente experto. Resume en lenguaje natural los siguientes cambios de código."},
+                      {"role": "user", "content": f"{diff[:3000]}"}
+                  ],
+                  "stream": False
+              }
+
+              response = requests.post(url, json=payload, headers=headers, timeout=30)
+              response.raise_for_status()
+
+              summary = response.json()["message"]["content"]
+              post_comment(summary)
+
+          except Exception as e:
+              post_comment("La IA ha fallado")
           '
