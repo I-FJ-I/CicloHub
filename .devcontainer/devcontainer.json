@@ -9,11 +9,9 @@
     "source=ciclohub-node_modules,target=${containerWorkspaceFolder}/node_modules,type=volume"
   ],
   "postCreateCommand": "sudo chown node node_modules && if [ -f package-lock.json ]; then npm ci; fi",
-  "forwardPorts": [3000, 4222, 8222],
+  "forwardPorts": [3000],
   "portsAttributes": {
-    "3000": { "label": "api-gateway" },
-    "4222": { "label": "nats" },
-    "8222": { "label": "nats-monitor" }
+    "3000": { "label": "api-gateway" }
   },
   "remoteUser": "node",
   "customizations": {

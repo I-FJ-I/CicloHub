@@ -1,10 +1,7 @@
 import { Module } from '@nestjs/common';
-import { PasarelaController } from './pasarela.controller';
-import { PasarelaService } from './pasarela.service';
+import { HealthController } from './health.controller';
 
 @Module({
-  imports: [],
-  controllers: [PasarelaController],
-  providers: [PasarelaService],
+  controllers: [HealthController],
 })
 export class PasarelaModule {}

@@ -21,10 +21,10 @@
     "strictBindCallApply": false,
     "noFallthroughCasesInSwitch": false,
     "paths": {
-      "core/core": [
+      "@app/core": [
         "./libs/core/src"
       ],
-      "core/core/*": [
+      "@app/core/*": [
         "./libs/core/src/*"
       ]
     }
