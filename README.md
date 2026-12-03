@@ -81,7 +81,17 @@ ciclohub/
 
 ## Primeros Pasos (Setup Inicial)
 
-*Repositorio recién inicializado. Las instrucciones de despliegue local con Docker/Node y configuración de variables de entorno se añadirán conforme avance la Iteración 1.*
+### Entorno de desarrollo (Dev Container)
+
+Todo el equipo trabaja en el mismo entorno: **Node 24**, npm, Docker y GitHub CLI dentro de un contenedor definido en [`.devcontainer/devcontainer.json`](.devcontainer/devcontainer.json).
+
+1. Requisitos en el equipo: **Docker Desktop** y **VS Code** con la extensión **Dev Containers** (`ms-vscode-remote.remote-containers`).
+2. Abre la carpeta del repositorio y ejecuta *Dev Containers: Reopen in Container*.
+3. La primera vez se descarga la imagen; después, si existe `package-lock.json`, se ejecuta `npm ci` automáticamente.
+
+> Sin Dev Container: usa la versión de Node indicada en [`.nvmrc`](.nvmrc) (`nvm use`).
+
+*Las instrucciones de arranque de los servicios y la configuración de variables de entorno se añadirán conforme avance la Iteración 1.*
 
 ---
 
