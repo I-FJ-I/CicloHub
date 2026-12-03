@@ -37,44 +37,54 @@ jobs:
           PR_NUMBER: ${{ github.event.pull_request.number }}
         run: |
           python -c '
-          import os, requests, sys, json
+          import os, requests
 
           def post_comment(text):
               pr_num = os.environ.get("PR_NUMBER")
-              with open("comment.txt", "w") as f:
+              with open("comment.txt", "w", encoding="utf-8") as f:
                   f.write(text)
               os.system(f"gh pr comment {pr_num} -F comment.txt")
 
           try:
-              with open("pr_diff.txt", "r") as f:
-                  diff = f.read()
+              with open("pr_diff.txt", "r", encoding="utf-8") as f:
+                  diff = f.read().strip()
+
+              if not diff:
+                  post_comment("No hay cambios de código para resumir en este PR.")
+                  raise SystemExit(0)
 
               token = os.environ.get("OLLAMA_API_TOKEN")
               if not token:
-                  raise ValueError("Falta el token")
+                  raise ValueError("Falta el secreto OLLAMA_API_TOKEN")
 
               url = "https://ollama.com/api/chat"
-
               headers = {
                   "Authorization": f"Bearer {token}",
                   "Content-Type": "application/json"
               }
-
               payload = {
                   "model": "beam:cloud",
                   "messages": [
                       {"role": "system", "content": "Eres un asistente experto. Resume en lenguaje natural los siguientes cambios de código."},
-                      {"role": "user", "content": f"{diff[:3000]}"}
+                      {"role": "user", "content": diff[:3000]}
                   ],
                   "stream": False
               }
 
-              response = requests.post(url, json=payload, headers=headers, timeout=30)
-              response.raise_for_status()
+              response = requests.post(url, json=payload, headers=headers, timeout=60)
+              if not response.ok:
+                  raise RuntimeError(f"HTTP {response.status_code}: {response.text}")
 
-              summary = response.json()["message"]["content"]
+              data = response.json()
+              summary = data.get("message", {}).get("content")
+              if not summary:
+                  raise RuntimeError(f"Respuesta inesperada: {data}")
+
               post_comment(summary)
 
+          except SystemExit:
+              raise
           except Exception as e:
-              post_comment("La IA ha fallado")
+              print("ERROR:", repr(e))
+              post_comment(f"La IA ha fallado: `{e}`")
           '
