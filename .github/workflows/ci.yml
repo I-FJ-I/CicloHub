@@ -1,0 +1,89 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Comprobar formato y linter
+        run: npm run lint
+      - name: Comprobar tipos (TypeScript)
+        run: npx tsc --noEmit
+
+  test-unit:
+    needs: lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      actions: read
+      checks: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Tests unitarios con cobertura
+        run: npm run test:cov -- --ci --reporters=default --reporters=jest-junit
+        env:
+          JEST_JUNIT_OUTPUT_DIR: reports
+          JEST_JUNIT_OUTPUT_NAME: junit.xml
+      - name: Tests e2e
+        run: npm run test:e2e -- --ci
+      - name: Subir informes (JUnit y cobertura)
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-reports
+          path: |
+            reports/
+            coverage/lcov.info
+          retention-days: 7
+      - name: Publicar informe de tests
+        if: always() && (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository)
+        uses: dorny/test-reporter@v3
+        with:
+          name: Resultados tests
+          path: reports/junit.xml
+          reporter: jest-junit
+          fail-on-error: false
+
+  build:
+    needs: test-unit
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Compilar proyecto
+        run: npm run build
+      - name: Subir artefacto compilado (dist)
+        uses: actions/upload-artifact@v7
+        with:
+          name: app-dist
+          path: dist/
+          retention-days: 7
