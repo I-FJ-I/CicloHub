@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json.schemastore.org/nest-cli",
+  "collection": "@nestjs/schematics",
+  "sourceRoot": "apps/pasarela/src",
+  "compilerOptions": {
+    "deleteOutDir": true,
+    "webpack": true,
+    "tsConfigPath": "apps/pasarela/tsconfig.app.json"
+  },
+  "projects": {
+    "core": {
+      "type": "library",
+      "root": "libs/core",
+      "entryFile": "index",
+      "sourceRoot": "libs/core/src",
+      "compilerOptions": {
+        "tsConfigPath": "libs/core/tsconfig.lib.json"
+      }
+    },
+    "pasarela": {
+      "type": "application",
+      "root": "apps/pasarela",
+      "entryFile": "main",
+      "sourceRoot": "apps/pasarela/src",
+      "compilerOptions": {
+        "tsConfigPath": "apps/pasarela/tsconfig.app.json"
+      }
+    }
+  },
+  "monorepo": true,
+  "root": "apps/pasarela"
+}
