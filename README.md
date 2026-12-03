@@ -91,6 +91,17 @@ Todo el equipo trabaja en el mismo entorno: **Node 24**, npm, Docker y GitHub CL
 
 > Sin Dev Container: usa la versión de Node indicada en [`.nvmrc`](.nvmrc) (`nvm use`).
 
+### Arrancar en local
+
+```bash
+cp .env.example .env
+npm run infra:up            # RabbitMQ (interfaz en http://localhost:15672, ciclohub/ciclohub)
+npm run start:estaciones    # → :3001
+npm start                   # pasarela → :3000
+```
+
+Pruebas manuales de los endpoints en `request/` (extensión REST Client).
+
 *Las instrucciones de arranque de los servicios y la configuración de variables de entorno se añadirán conforme avance la Iteración 1.*
 
 ---

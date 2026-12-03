@@ -9,9 +9,11 @@
     "source=ciclohub-node_modules,target=${containerWorkspaceFolder}/node_modules,type=volume"
   ],
   "postCreateCommand": "sudo chown node node_modules && if [ -f package-lock.json ]; then npm ci; fi",
-  "forwardPorts": [3000],
+  "forwardPorts": [3000, 3001, 15672],
   "portsAttributes": {
-    "3000": { "label": "api-gateway" }
+    "3000": { "label": "pasarela" },
+    "3001": { "label": "estaciones" },
+    "15672": { "label": "rabbitmq-ui" }
   },
   "remoteUser": "node",
   "customizations": {

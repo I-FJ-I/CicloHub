@@ -1,0 +1,8 @@
+@pasarela = http://localhost:3000
+@estaciones = http://localhost:3001
+
+### Salud de la pasarela (HTTP directo)
+GET {{pasarela}}/health
+
+### Salud de estaciones (HTTP directo)
+GET {{estaciones}}/health
