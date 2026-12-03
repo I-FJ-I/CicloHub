@@ -17,6 +17,24 @@
         "tsConfigPath": "libs/core/tsconfig.lib.json"
       }
     },
+    "estaciones": {
+      "type": "application",
+      "root": "apps/estaciones",
+      "entryFile": "main",
+      "sourceRoot": "apps/estaciones/src",
+      "compilerOptions": {
+        "tsConfigPath": "apps/estaciones/tsconfig.app.json"
+      }
+    },
+    "messaging-contracts": {
+      "type": "library",
+      "root": "libs/messaging-contracts",
+      "entryFile": "index",
+      "sourceRoot": "libs/messaging-contracts/src",
+      "compilerOptions": {
+        "tsConfigPath": "libs/messaging-contracts/tsconfig.lib.json"
+      }
+    },
     "pasarela": {
       "type": "application",
       "root": "apps/pasarela",

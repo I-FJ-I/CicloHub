@@ -1,0 +1,14 @@
+services:
+  rabbitmq:
+    image: rabbitmq:4-management
+    ports:
+      - "5672:5672"     # AMQP: por aquí hablan las apps
+      - "15672:15672"   # interfaz web de administración
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-ciclohub}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASS:-ciclohub}
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5

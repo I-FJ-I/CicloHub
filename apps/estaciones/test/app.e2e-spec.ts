@@ -1,0 +1,26 @@
+import { INestApplication } from '@nestjs/common';
+import { Test } from '@nestjs/testing';
+import request from 'supertest';
+import { EstacionesModule } from '../src/estaciones.module';
+
+describe('Estaciones (e2e)', () => {
+  let app: INestApplication;
+
+  beforeAll(async () => {
+    const moduleRef = await Test.createTestingModule({
+      imports: [EstacionesModule],
+    }).compile();
+    app = moduleRef.createNestApplication();
+    await app.init();
+  });
+
+  afterAll(async () => {
+    await app.close();
+  });
+
+  it('GET /health → 200 UP', () =>
+    request(app.getHttpServer())
+      .get('/health')
+      .expect(200)
+      .expect({ status: 'UP' }));
+});
