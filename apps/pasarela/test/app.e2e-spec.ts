@@ -10,7 +10,8 @@ describe('Pasarela (e2e)', () => {
   beforeAll(async () => {
     const moduleRef = await Test.createTestingModule({
       imports: [PasarelaModule],
-    }).overrideProvider(ESTACIONES_CLIENT)
+    })
+      .overrideProvider(ESTACIONES_CLIENT)
       .useValue({})
       .compile();
     app = moduleRef.createNestApplication();
