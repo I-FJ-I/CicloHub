@@ -2,6 +2,7 @@ import { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import { PasarelaModule } from '../src/pasarela.module';
+import { ESTACIONES_CLIENT } from '../src/infrastructure/config/tokens';
 
 describe('Pasarela (e2e)', () => {
   let app: INestApplication;
@@ -9,7 +10,9 @@ describe('Pasarela (e2e)', () => {
   beforeAll(async () => {
     const moduleRef = await Test.createTestingModule({
       imports: [PasarelaModule],
-    }).compile();
+    }).overrideProvider(ESTACIONES_CLIENT)
+      .useValue({})
+      .compile();
     app = moduleRef.createNestApplication();
     await app.init();
   });

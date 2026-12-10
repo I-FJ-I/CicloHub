@@ -95,9 +95,10 @@ Todo el equipo trabaja en el mismo entorno: **Node 24**, npm, Docker y GitHub CL
 
 ```bash
 cp .env.example .env
-npm run infra:up            # RabbitMQ (interfaz en http://localhost:15672, ciclohub/ciclohub)
-npm run start:estaciones    # → :3001
-npm start                   # pasarela → :3000
+npm run infra:up                        # RabbitMQ (interfaz en http://localhost:15672, ciclohub/ciclohub)
+npm run start:estaciones                # → :3001
+npm run start:pasarela                  # pasarela → :3000
+curl localhost:3000/estaciones/health   # pasarela → RabbitMQ → estaciones
 ```
 
 Pruebas manuales de los endpoints en `request/` (extensión REST Client).
