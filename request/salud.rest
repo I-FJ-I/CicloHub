@@ -6,3 +6,6 @@ GET {{pasarela}}/health
 
 ### Salud de estaciones (HTTP directo)
 GET {{estaciones}}/health
+
+### Pasarela → RabbitMQ → estaciones
+GET {{pasarela}}/estaciones/health
