@@ -10,7 +10,6 @@ jobs:
     permissions:
       pull-requests: write
       contents: read
-      models: read
 
     steps:
       - name: Checkout repository
@@ -33,6 +32,7 @@ jobs:
 
       - name: Generar resumen con IA y comentar
         env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
           AI_REVIEW_MODEL: ${{ vars.AI_REVIEW_MODEL }}
@@ -54,11 +54,11 @@ jobs:
                   post_comment("No hay cambios de código para resumir en este PR.")
                   raise SystemExit(0)
 
-              token = os.environ.get("GH_TOKEN")
+              token = os.environ.get("GROQ_API_KEY")
               if not token:
-                  raise ValueError("Falta GH_TOKEN")
+                  raise ValueError("Falta el secreto GROQ_API_KEY")
 
-              url = "https://models.github.ai/inference/chat/completions"
+              url = "https://api.groq.com/openai/v1/chat/completions"
               headers = {
                   "Authorization": f"Bearer {token}",
                   "Content-Type": "application/json"
