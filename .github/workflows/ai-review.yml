@@ -75,7 +75,11 @@ jobs:
               if not response.ok:
                   raise RuntimeError(f"HTTP {response.status_code}: {response.text}")
 
-              data = response.json()
+              try:
+                  data = response.json()
+              except ValueError:
+                  ctype = response.headers.get("Content-Type")
+                  raise RuntimeError(f"HTTP {response.status_code}, Content-Type: {ctype}, cuerpo: {response.text[:300]!r}")
               summary = data.get("choices", [{}])[0].get("message", {}).get("content")
               if not summary:
                   raise RuntimeError(f"Respuesta inesperada: {data}")
