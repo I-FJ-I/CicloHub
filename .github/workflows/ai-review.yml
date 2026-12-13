@@ -10,6 +10,7 @@ jobs:
     permissions:
       pull-requests: write
       contents: read
+      models: read
 
     steps:
       - name: Checkout repository
@@ -32,9 +33,9 @@ jobs:
 
       - name: Generar resumen con IA y comentar
         env:
-          OLLAMA_API_TOKEN: ${{ secrets.OLLAMA_API_TOKEN }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
+          AI_REVIEW_MODEL: ${{ vars.AI_REVIEW_MODEL }}
         run: |
           python -c '
           import os, requests
@@ -53,22 +54,21 @@ jobs:
                   post_comment("No hay cambios de código para resumir en este PR.")
                   raise SystemExit(0)
 
-              token = os.environ.get("OLLAMA_API_TOKEN")
+              token = os.environ.get("GH_TOKEN")
               if not token:
-                  raise ValueError("Falta el secreto OLLAMA_API_TOKEN")
+                  raise ValueError("Falta GH_TOKEN")
 
-              url = "https://ollama.com/api/chat"
+              url = "https://models.github.ai/inference/chat/completions"
               headers = {
                   "Authorization": f"Bearer {token}",
                   "Content-Type": "application/json"
               }
               payload = {
-                  "model": "beam:cloud",
+                  "model": os.environ["AI_REVIEW_MODEL"],
                   "messages": [
                       {"role": "system", "content": "Eres un asistente experto. Resume en lenguaje natural los siguientes cambios de código."},
                       {"role": "user", "content": diff[:3000]}
-                  ],
-                  "stream": False
+                  ]
               }
 
               response = requests.post(url, json=payload, headers=headers, timeout=60)
@@ -76,7 +76,7 @@ jobs:
                   raise RuntimeError(f"HTTP {response.status_code}: {response.text}")
 
               data = response.json()
-              summary = data.get("message", {}).get("content")
+              summary = data.get("choices", [{}])[0].get("message", {}).get("content")
               if not summary:
                   raise RuntimeError(f"Respuesta inesperada: {data}")
 
