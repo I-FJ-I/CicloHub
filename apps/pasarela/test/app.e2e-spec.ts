@@ -1,11 +1,12 @@
 import { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
+import type { App } from 'supertest/types';
 import { PasarelaModule } from '../src/pasarela.module';
 import { ESTACIONES_CLIENT } from '../src/infrastructure/config/tokens';
 
 describe('Pasarela (e2e)', () => {
-  let app: INestApplication;
+  let app: INestApplication<App>;
 
   beforeAll(async () => {
     const moduleRef = await Test.createTestingModule({
