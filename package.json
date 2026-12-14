@@ -23,7 +23,8 @@
     "test:e2e": "jest --config ./apps/pasarela/test/jest-e2e.json && jest --config ./apps/estaciones/test/jest-e2e.json",
     "infra:up": "docker compose -f docker-compose.dev.yml up -d --wait",
     "infra:down": "docker compose -f docker-compose.dev.yml down",
-    "sonar": "docker run --rm --network host -e SONAR_HOST_URL=http://localhost:9000 -e SONAR_TOKEN -v \"$PWD:/usr/src\" sonarsource/sonar-scanner-cli"
+    "sonar": "docker run --rm --network host -e SONAR_HOST_URL=http://localhost:9000 -e SONAR_TOKEN -v \"$PWD:/usr/src\" sonarsource/sonar-scanner-cli",
+    "typecheck": "tsc --noEmit"
   },
   "engines": {
     "node": ">=24"
