@@ -1,5 +1,6 @@
 import { DomainEvent } from './domain-event';
-import { Entity, UniqueEntityID } from './entity.base';
+import { Entity } from './entity.base';
+import { UniqueEntityID } from './unique-entity-id';
 
 export abstract class AggregateRoot extends Entity {
   private domainEvents: DomainEvent[] = [];

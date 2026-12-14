@@ -1,0 +1,6 @@
+#!/bin/sh
+# Hook de pre-commit (Prácticas Continuas, Boletín 1): revisa y formatea
+# con ESLint + Prettier antes de cada commit.
+echo "Revisando y formateando con ESLint + Prettier..."
+npm run --silent lint:fix || exit 1
+git add -u          # re-añade los ficheros que ESLint/Prettier hayan corregido

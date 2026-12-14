@@ -1,8 +1,6 @@
 import { Module } from '@nestjs/common';
-import {
-  EstacionesService,
-  IServicioEstaciones,
-} from './application/services/servicio-estaciones';
+import { EstacionesService } from './application/services/servicio-estaciones';
+import { IServicioEstaciones } from './domain/ports/servicio-estaciones.port';
 import { EstacionRepository } from './domain/repositories/estacion.repository';
 import { EstacionMemoryRepository } from './infrastructure/persistence/estacion.memory.repository';
 import { EstacionesController } from './presentation/controllers/estaciones.controller';

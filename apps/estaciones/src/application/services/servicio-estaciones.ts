@@ -4,24 +4,13 @@ import {
   ErrorAltaEstacion,
   LimitePlanAlcanzadoError,
 } from '../../domain/errores';
-import { DatosEstacion, Estacion } from '../../domain/aggregates/estacion';
-import {
-  LIMITE_ESTACIONES_PLAN_BASICO,
-  Plan,
-  PoliticaPlan,
-} from '../../domain/plan';
+import { Estacion } from '../../domain/aggregates/estacion';
+import { LIMITE_ESTACIONES_PLAN_BASICO, PoliticaPlan } from '../../domain/plan';
 import { EstacionRepository } from '../../domain/repositories/estacion.repository';
-
-export interface AltaEstacionCmd extends DatosEstacion {
-  plan: Plan;
-}
-
-// Puerto de entrada
-export abstract class IServicioEstaciones {
-  abstract altaEstacion(
-    cmd: AltaEstacionCmd,
-  ): Promise<Result<Estacion, ErrorAltaEstacion>>;
-}
+import {
+  AltaEstacionCmd,
+  IServicioEstaciones,
+} from '../../domain/ports/servicio-estaciones.port';
 
 @Injectable()
 export class EstacionesService implements IServicioEstaciones {

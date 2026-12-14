@@ -222,3 +222,6 @@ $RECYCLE.BIN/
 *.lnk
 
 # End of https://www.toptal.com/developers/gitignore/api/visualstudiocode,windows,macos,node
+
+# SonarQube Scanner
+.scannerwork/

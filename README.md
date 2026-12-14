@@ -81,6 +81,16 @@ ciclohub/
 
 ## Primeros Pasos (Setup Inicial)
 
+### Hook de pre-commit
+
+Antes de cada commit se ejecuta `npm run lint:fix` (ESLint + Prettier) y se re-añaden los ficheros corregidos. El Dev Container lo activa solo; sin Dev Container, ejecútalo una vez:
+
+```bash
+git config core.hooksPath .githooks
+```
+
+Un hook local se puede saltar con `--no-verify`: la barrera real es el job `lint` del CI.
+
 ### Entorno de desarrollo (Dev Container)
 
 Todo el equipo trabaja en el mismo entorno: **Node 24**, npm, Docker y GitHub CLI dentro de un contenedor definido en [`.devcontainer/devcontainer.json`](.devcontainer/devcontainer.json).

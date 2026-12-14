@@ -1,4 +1,4 @@
-import { UniqueEntityID } from './entity.base';
+import { UniqueEntityID } from './unique-entity-id';
 
 describe('UniqueEntityID', () => {
   it('genera un UUID v4 cuando no se le pasa ninguno', () => {
