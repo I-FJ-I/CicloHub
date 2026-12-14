@@ -14,10 +14,9 @@ export class EstacionMemoryRepository extends EstacionRepository {
   }
 
   contarPorGestor(gestorId: string): Promise<number> {
-    let total = 0;
-    for (const estacion of this.estaciones.values()) {
-      if (estacion.gestorId === gestorId) total += 1;
-    }
+    const total = [...this.estaciones.values()].filter(
+      (estacion) => estacion.gestorId === gestorId,
+    ).length;
     return Promise.resolve(total);
   }
 }

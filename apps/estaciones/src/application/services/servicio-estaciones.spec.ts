@@ -3,7 +3,8 @@ import {
   LimitePlanAlcanzadoError,
 } from '../../domain/errores';
 import { EstacionMemoryRepository } from '../../infrastructure/persistence/estacion.memory.repository';
-import { AltaEstacionCmd, EstacionesService } from './servicio-estaciones';
+import { EstacionesService } from './servicio-estaciones';
+import { AltaEstacionCmd } from '../../domain/ports/servicio-estaciones.port';
 
 const cmd = (cambios: Partial<AltaEstacionCmd> = {}): AltaEstacionCmd => ({
   gestorId: 'murcia',
