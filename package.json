@@ -78,7 +78,12 @@
       "^.+\\.(t|j)s$": "ts-jest"
     },
     "collectCoverageFrom": [
-      "**/*.(t|j)s"
+      "apps/*/src/**/*.ts",
+      "libs/*/src/**/*.ts",
+      "!**/*.spec.ts",
+      "!**/main.ts",
+      "!**/*.module.ts",
+      "!**/index.ts"
     ],
     "coverageDirectory": "./coverage",
     "testEnvironment": "node",
