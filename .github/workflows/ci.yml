@@ -69,6 +69,28 @@ jobs:
            reporter: jest-junit
            fail-on-error: false
 
+  quality:
+    needs: test-unit
+    # Informativo: no es un check obligatorio. En PRs desde forks no hay secrets.
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # SonarQube necesita el historial para asignar los cambios
+      - name: Descargar la cobertura del job test-unit
+        uses: actions/download-artifact@v8
+        with:
+          name: test-reports
+      - name: Análisis en SonarQube Cloud
+        uses: SonarSource/sonarqube-scan-action@v8
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        with:
+          args: >
+            -Dsonar.organization=i-fj-i
+
   build:
     needs: test-unit
     runs-on: ubuntu-latest
