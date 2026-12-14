@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
-import { Estacion } from '../../domain/estacion';
-import { EstacionRepository } from '../../domain/ports/estacion.repository';
+import { Estacion } from '../../domain/aggregates/estacion';
+import { EstacionRepository } from '../../domain/repositories/estacion.repository';
 
 // Adaptador en memoria: sirve para los tests y para arrancar el
 // servicio hasta que exista el adaptador de PostgreSQL.

@@ -1,5 +1,5 @@
 import { err, ok, Result, ValueObject } from '@app/core';
-import { CoordenadasInvalidasError } from './errores';
+import { CoordenadasInvalidasError } from '../errores';
 
 interface CoordenadasProps {
   lat: number;

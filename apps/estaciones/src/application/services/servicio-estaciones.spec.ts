@@ -1,8 +1,8 @@
 import {
   CoordenadasInvalidasError,
   LimitePlanAlcanzadoError,
-} from '../domain/errores';
-import { EstacionMemoryRepository } from '../infrastructure/persistence/estacion.memory.repository';
+} from '../../domain/errores';
+import { EstacionMemoryRepository } from '../../infrastructure/persistence/estacion.memory.repository';
 import { AltaEstacionCmd, EstacionesService } from './servicio-estaciones';
 
 const cmd = (cambios: Partial<AltaEstacionCmd> = {}): AltaEstacionCmd => ({

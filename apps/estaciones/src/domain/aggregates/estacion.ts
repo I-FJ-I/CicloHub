@@ -1,11 +1,11 @@
 import { AggregateRoot, err, ok, Result, UniqueEntityID } from '@app/core';
-import { Coordenadas } from './coordenadas';
+import { Coordenadas } from '../value-objects/coordenadas';
 import {
   CapacidadInvalidaError,
   ErrorCrearEstacion,
   NombreEstacionInvalidoError,
-} from './errores';
-import { EstacionDadaDeAltaEvent } from './eventos';
+} from '../errores';
+import { EstacionDadaDeAltaEvent } from '../events/eventos';
 
 export interface DatosEstacion {
   gestorId: string;

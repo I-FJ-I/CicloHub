@@ -1,11 +1,11 @@
-import { Coordenadas } from './coordenadas';
+import { Coordenadas } from '../value-objects/coordenadas';
 import {
   CapacidadInvalidaError,
   CoordenadasInvalidasError,
   NombreEstacionInvalidoError,
-} from './errores';
+} from '../errores';
 import { DatosEstacion, Estacion } from './estacion';
-import { EstacionDadaDeAltaEvent } from './eventos';
+import { EstacionDadaDeAltaEvent } from '../events/eventos';
 
 const datosValidos: DatosEstacion = {
   gestorId: 'murcia',

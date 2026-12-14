@@ -1,13 +1,16 @@
 import { Injectable } from '@nestjs/common';
 import { err, ok, Result } from '@app/core';
-import { ErrorAltaEstacion, LimitePlanAlcanzadoError } from '../domain/errores';
-import { DatosEstacion, Estacion } from '../domain/estacion';
+import {
+  ErrorAltaEstacion,
+  LimitePlanAlcanzadoError,
+} from '../../domain/errores';
+import { DatosEstacion, Estacion } from '../../domain/aggregates/estacion';
 import {
   LIMITE_ESTACIONES_PLAN_BASICO,
   Plan,
   PoliticaPlan,
-} from '../domain/plan';
-import { EstacionRepository } from '../domain/ports/estacion.repository';
+} from '../../domain/plan';
+import { EstacionRepository } from '../../domain/repositories/estacion.repository';
 
 export interface AltaEstacionCmd extends DatosEstacion {
   plan: Plan;

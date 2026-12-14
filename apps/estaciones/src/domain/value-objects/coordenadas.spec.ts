@@ -1,5 +1,5 @@
 import { Coordenadas } from './coordenadas';
-import { CoordenadasInvalidasError } from './errores';
+import { CoordenadasInvalidasError } from '../errores';
 
 describe('Coordenadas', () => {
   it('acepta coordenadas dentro de rango', () => {

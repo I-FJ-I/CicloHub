@@ -2,11 +2,11 @@ import { Module } from '@nestjs/common';
 import {
   EstacionesService,
   IServicioEstaciones,
-} from './application/servicio-estaciones';
-import { EstacionRepository } from './domain/ports/estacion.repository';
-import { EstacionesController } from './estaciones.controller';
-import { HealthController } from './health.controller';
+} from './application/services/servicio-estaciones';
+import { EstacionRepository } from './domain/repositories/estacion.repository';
 import { EstacionMemoryRepository } from './infrastructure/persistence/estacion.memory.repository';
+import { EstacionesController } from './presentation/controllers/estaciones.controller';
+import { HealthController } from './presentation/controllers/health.controller';
 
 @Module({
   controllers: [HealthController, EstacionesController],

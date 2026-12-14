@@ -1,4 +1,4 @@
-import { Estacion } from '../estacion';
+import { Estacion } from '../aggregates/estacion';
 
 // Puerto de salida. Clase abstracta para poder usarla como token
 // de inyección en NestJS
