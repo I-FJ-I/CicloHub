@@ -1,10 +1,7 @@
-import { EstacionesController } from './estaciones.controller';
+import { HealthController } from './health.controller';
 
-describe('EstacionesController', () => {
-  it('responde al patrón de salud con su estado', () => {
-    expect(new EstacionesController().health()).toEqual({
-      status: 'UP',
-      servicio: 'estaciones',
-    });
+describe('HealthController', () => {
+  it('devuelve el estado UP', () => {
+    expect(new HealthController().check()).toEqual({ status: 'UP' });
   });
 });
