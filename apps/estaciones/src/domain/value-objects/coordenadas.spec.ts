@@ -1,5 +1,5 @@
 import { Coordenadas } from './coordenadas';
-import { CoordenadasInvalidasError } from '../errores';
+import { LatitudInvalidaError, LongitudInvalidaError } from '../errores';
 
 describe('Coordenadas', () => {
   it('acepta coordenadas dentro de rango', () => {
@@ -12,25 +12,16 @@ describe('Coordenadas', () => {
     }
   });
 
-  it.each([
-    [90, 180],
-    [-90, -180],
-  ])('acepta los valores límite (%d, %d)', (lat, lon) => {
-    expect(Coordenadas.crear(lat, lon).ok).toBe(true);
+  it('propaga el error de la latitud', () => {
+    const r = Coordenadas.crear(100, 0);
+
+    expect(!r.ok && r.error).toBeInstanceOf(LatitudInvalidaError);
   });
 
-  it.each([
-    [90.0001, 0],
-    [-90.0001, 0],
-    [0, 180.0001],
-    [0, -180.0001],
-    [Number.NaN, 0],
-    [0, Number.POSITIVE_INFINITY],
-  ])('rechaza (%d, %d)', (lat, lon) => {
-    const r = Coordenadas.crear(lat, lon);
+  it('propaga el error de la longitud', () => {
+    const r = Coordenadas.crear(0, 200);
 
-    expect(r.ok).toBe(false);
-    if (!r.ok) expect(r.error).toBeInstanceOf(CoordenadasInvalidasError);
+    expect(!r.ok && r.error).toBeInstanceOf(LongitudInvalidaError);
   });
 
   it('dos coordenadas con los mismos valores son iguales (igualdad estructural)', () => {
@@ -38,5 +29,12 @@ describe('Coordenadas', () => {
     const b = Coordenadas.crear(10, 20);
 
     expect(a.ok && b.ok && a.value.equals(b.value)).toBe(true);
+  });
+
+  it('dos coordenadas con distinta longitud no son iguales', () => {
+    const a = Coordenadas.crear(10, 20);
+    const b = Coordenadas.crear(10, 21);
+
+    expect(a.ok && b.ok && a.value.equals(b.value)).toBe(false);
   });
 });

@@ -4,10 +4,11 @@ import { EstacionesService } from '../../application/services/servicio-estacione
 import { EstacionMemoryRepository } from '../../infrastructure/persistence/estacion.memory.repository';
 import { EstacionesController } from './estaciones.controller';
 
+const MURCIA = '3f1c2a4b-5d6e-4f70-8a9b-0c1d2e3f4a5b';
 const peticion = (
   cambios: Partial<AltaEstacionPeticion> = {},
 ): AltaEstacionPeticion => ({
-  gestorId: 'murcia',
+  gestorId: MURCIA,
   plan: 'BASICO',
   nombre: 'Plaza Circular',
   capacidad: 20,
@@ -38,7 +39,7 @@ describe('EstacionesController', () => {
     expect(r).toMatchObject({
       ok: true,
       estacion: {
-        gestorId: 'murcia',
+        gestorId: MURCIA,
         nombre: 'Plaza Circular',
         capacidad: 20,
         lat: 37.99,
@@ -51,7 +52,7 @@ describe('EstacionesController', () => {
   it('datos inválidos: devuelve el código del error de dominio', async () => {
     const r = await controller.alta(peticion({ lat: 100 }));
 
-    expect(!r.ok && r.error.codigo).toBe('COORDENADAS_INVALIDAS');
+    expect(!r.ok && r.error.codigo).toBe('LATITUD_INVALIDA');
   });
 
   it('plan Básico: la undécima estación devuelve el código del límite', async () => {

@@ -24,7 +24,9 @@ export class EstacionesService implements IServicioEstaciones {
       return estacion;
     }
 
-    const actuales = await this.repositorio.contarPorGestor(cmd.gestorId);
+    const actuales = await this.repositorio.contarPorGestor(
+      estacion.value.gestorId,
+    );
     if (!PoliticaPlan.permiteNuevaEstacion(cmd.plan, actuales)) {
       return err(
         new LimitePlanAlcanzadoError(cmd.plan, LIMITE_ESTACIONES_PLAN_BASICO),

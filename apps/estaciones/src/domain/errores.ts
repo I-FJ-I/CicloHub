@@ -1,18 +1,27 @@
 import { DomainError } from '@app/core';
 import { Plan } from './plan';
 
-export class CoordenadasInvalidasError implements DomainError {
-  readonly codigo = 'COORDENADAS_INVALIDAS';
+export class GestorIdInvalidoError implements DomainError {
+  readonly codigo = 'GESTOR_ID_INVALIDO';
   readonly mensaje: string;
 
-  constructor(lat: number, lon: number) {
-    this.mensaje = `Coordenadas fuera de rango: (${lat}, ${lon})`;
+  constructor(gestorId: string) {
+    this.mensaje = `El identificador del gestor debe ser un UUID v4: ${gestorId}`;
   }
 }
 
-export class NombreEstacionInvalidoError implements DomainError {
-  readonly codigo = 'NOMBRE_INVALIDO';
+export class NombreEstacionVacioError implements DomainError {
+  readonly codigo = 'NOMBRE_VACIO';
   readonly mensaje = 'El nombre de la estación no puede estar vacío';
+}
+
+export class NombreEstacionDemasiadoLargoError implements DomainError {
+  readonly codigo = 'NOMBRE_DEMASIADO_LARGO';
+  readonly mensaje: string;
+
+  constructor(longitud: number, longitudMaxima: number) {
+    this.mensaje = `El nombre de la estación tiene ${longitud} caracteres y el máximo es ${longitudMaxima}`;
+  }
 }
 
 export class CapacidadInvalidaError implements DomainError {
@@ -21,6 +30,24 @@ export class CapacidadInvalidaError implements DomainError {
 
   constructor(capacidad: number) {
     this.mensaje = `La capacidad debe ser un entero positivo: ${capacidad}`;
+  }
+}
+
+export class LatitudInvalidaError implements DomainError {
+  readonly codigo = 'LATITUD_INVALIDA';
+  readonly mensaje: string;
+
+  constructor(latitud: number) {
+    this.mensaje = `La latitud debe estar entre -90 y 90: ${latitud}`;
+  }
+}
+
+export class LongitudInvalidaError implements DomainError {
+  readonly codigo = 'LONGITUD_INVALIDA';
+  readonly mensaje: string;
+
+  constructor(longitud: number) {
+    this.mensaje = `La longitud debe estar entre -180 y 180: ${longitud}`;
   }
 }
 
@@ -33,9 +60,15 @@ export class LimitePlanAlcanzadoError implements DomainError {
   }
 }
 
+export type ErrorNombreEstacion =
+  NombreEstacionVacioError | NombreEstacionDemasiadoLargoError;
+
+export type ErrorCoordenadas = LatitudInvalidaError | LongitudInvalidaError;
+
 export type ErrorCrearEstacion =
-  | CoordenadasInvalidasError
-  | NombreEstacionInvalidoError
-  | CapacidadInvalidaError;
+  | GestorIdInvalidoError
+  | ErrorNombreEstacion
+  | CapacidadInvalidaError
+  | ErrorCoordenadas;
 
 export type ErrorAltaEstacion = ErrorCrearEstacion | LimitePlanAlcanzadoError;
