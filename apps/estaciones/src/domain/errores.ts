@@ -1,6 +1,33 @@
 import { DomainError } from '@app/core';
 import { Plan } from './plan';
 
+export class GestorIdInvalidoError implements DomainError {
+  readonly codigo = 'GESTOR_ID_INVALIDO';
+  readonly mensaje: string;
+
+  constructor(gestorId: string) {
+    this.mensaje = `El identificador del gestor debe ser un UUID v4: ${gestorId}`;
+  }
+}
+
+export class NombreEstacionInvalidoError implements DomainError {
+  readonly codigo = 'NOMBRE_INVALIDO';
+  readonly mensaje: string;
+
+  constructor(nombre: string, longitudMaxima: number) {
+    this.mensaje = `El nombre de la estación no puede estar vacío ni superar ${longitudMaxima} caracteres: "${nombre}"`;
+  }
+}
+
+export class CapacidadInvalidaError implements DomainError {
+  readonly codigo = 'CAPACIDAD_INVALIDA';
+  readonly mensaje: string;
+
+  constructor(capacidad: number) {
+    this.mensaje = `La capacidad debe ser un entero positivo: ${capacidad}`;
+  }
+}
+
 export class LatitudInvalidaError implements DomainError {
   readonly codigo = 'LATITUD_INVALIDA';
   readonly mensaje: string;
@@ -19,20 +46,6 @@ export class LongitudInvalidaError implements DomainError {
   }
 }
 
-export class NombreEstacionInvalidoError implements DomainError {
-  readonly codigo = 'NOMBRE_INVALIDO';
-  readonly mensaje = 'El nombre de la estación no puede estar vacío';
-}
-
-export class CapacidadInvalidaError implements DomainError {
-  readonly codigo = 'CAPACIDAD_INVALIDA';
-  readonly mensaje: string;
-
-  constructor(capacidad: number) {
-    this.mensaje = `La capacidad debe ser un entero positivo: ${capacidad}`;
-  }
-}
-
 export class LimitePlanAlcanzadoError implements DomainError {
   readonly codigo = 'LIMITE_PLAN_ALCANZADO';
   readonly mensaje: string;
@@ -45,6 +58,9 @@ export class LimitePlanAlcanzadoError implements DomainError {
 export type ErrorCoordenadas = LatitudInvalidaError | LongitudInvalidaError;
 
 export type ErrorCrearEstacion =
-  NombreEstacionInvalidoError | CapacidadInvalidaError | ErrorCoordenadas;
+  | GestorIdInvalidoError
+  | NombreEstacionInvalidoError
+  | CapacidadInvalidaError
+  | ErrorCoordenadas;
 
 export type ErrorAltaEstacion = ErrorCrearEstacion | LimitePlanAlcanzadoError;

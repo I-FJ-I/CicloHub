@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { Estacion } from '../../domain/aggregates/estacion';
 import { EstacionRepository } from '../../domain/repositories/estacion.repository';
+import { GestorId } from '../../domain/value-objects/gestor-id';
 
 // Adaptador en memoria: sirve para los tests y para arrancar el
 // servicio hasta que exista el adaptador de PostgreSQL.
@@ -13,9 +14,9 @@ export class EstacionMemoryRepository extends EstacionRepository {
     return Promise.resolve();
   }
 
-  contarPorGestor(gestorId: string): Promise<number> {
-    const total = [...this.estaciones.values()].filter(
-      (estacion) => estacion.gestorId === gestorId,
+  contarPorGestor(gestorId: GestorId): Promise<number> {
+    const total = [...this.estaciones.values()].filter((estacion) =>
+      estacion.gestorId.equals(gestorId),
     ).length;
     return Promise.resolve(total);
   }

@@ -34,9 +34,9 @@ export class EstacionesController {
       ok: true,
       estacion: {
         id: estacion.id.id,
-        gestorId: estacion.gestorId,
-        nombre: estacion.nombre,
-        capacidad: estacion.capacidad,
+        gestorId: estacion.gestorId.valor,
+        nombre: estacion.nombre.valor,
+        capacidad: estacion.capacidad.valor,
         lat: estacion.coordenadas.lat,
         lon: estacion.coordenadas.lon,
       },

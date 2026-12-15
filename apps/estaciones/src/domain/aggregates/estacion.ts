@@ -1,12 +1,12 @@
-import { AggregateRoot, err, ok, Result, UniqueEntityID } from '@app/core';
+import { AggregateRoot, ok, Result, UniqueEntityID } from '@app/core';
+import { Capacidad } from '../value-objects/capacidad';
 import { Coordenadas } from '../value-objects/coordenadas';
-import {
-  CapacidadInvalidaError,
-  ErrorCrearEstacion,
-  NombreEstacionInvalidoError,
-} from '../errores';
+import { GestorId } from '../value-objects/gestor-id';
+import { NombreEstacion } from '../value-objects/nombre-estacion';
+import { ErrorCrearEstacion } from '../errores';
 import { EstacionDadaDeAltaEvent } from '../events/eventos';
 
+// Datos de entrada en primitivos: llegan así desde fuera del dominio
 export interface DatosEstacion {
   gestorId: string;
   nombre: string;
@@ -17,23 +17,29 @@ export interface DatosEstacion {
 
 export class Estacion extends AggregateRoot {
   private constructor(
-    readonly gestorId: string,
-    readonly nombre: string,
-    readonly capacidad: number,
+    readonly gestorId: GestorId,
+    readonly nombre: NombreEstacion,
+    readonly capacidad: Capacidad,
     readonly coordenadas: Coordenadas,
     id?: UniqueEntityID,
   ) {
     super(id);
   }
 
-  // Alta de una estación nueva: valida las reglas y registra el evento.
+  // Alta de una estación nueva: cada VO valida su regla y el agregado
+  // devuelve el primer error que encuentre.
   static crear(datos: DatosEstacion): Result<Estacion, ErrorCrearEstacion> {
-    const nombre = datos.nombre?.trim();
-    if (!nombre) {
-      return err(new NombreEstacionInvalidoError());
+    const gestorId = GestorId.crear(datos.gestorId);
+    if (!gestorId.ok) {
+      return gestorId;
     }
-    if (!Number.isInteger(datos.capacidad) || datos.capacidad <= 0) {
-      return err(new CapacidadInvalidaError(datos.capacidad));
+    const nombre = NombreEstacion.crear(datos.nombre);
+    if (!nombre.ok) {
+      return nombre;
+    }
+    const capacidad = Capacidad.crear(datos.capacidad);
+    if (!capacidad.ok) {
+      return capacidad;
     }
     const coordenadas = Coordenadas.crear(datos.lat, datos.lon);
     if (!coordenadas.ok) {
@@ -41,24 +47,24 @@ export class Estacion extends AggregateRoot {
     }
 
     const estacion = new Estacion(
-      datos.gestorId,
-      nombre,
-      datos.capacidad,
+      gestorId.value,
+      nombre.value,
+      capacidad.value,
       coordenadas.value,
     );
     estacion.addDomainEvent(
-      new EstacionDadaDeAltaEvent(estacion.id.id, estacion.gestorId),
+      new EstacionDadaDeAltaEvent(estacion.id.id, estacion.gestorId.valor),
     );
     return ok(estacion);
   }
 
-  // Reconstrucción desde la persistencia: los datos ya se validaron al darla
-  // de alta, así que no se vuelve a emitir el evento.
+  // Reconstrucción desde la persistencia: los VO ya están validados y no se
+  // vuelve a emitir el evento.
   static reconstruir(
     id: string,
-    gestorId: string,
-    nombre: string,
-    capacidad: number,
+    gestorId: GestorId,
+    nombre: NombreEstacion,
+    capacidad: Capacidad,
     coordenadas: Coordenadas,
   ): Estacion {
     return new Estacion(
