@@ -1,0 +1,68 @@
+@pasarela = http://localhost:3000
+
+### 1. Alta válida (201 Created)
+POST {{pasarela}}/estaciones
+Content-Type: application/json
+
+{
+  "gestorId": "murcia",
+  "plan": "BASICO",
+  "nombre": "Plaza Circular",
+  "capacidad": 20,
+  "lat": 37.99,
+  "lon": -1.13
+}
+
+### 2. Cuerpo mal formado (400 Bad Request - ValidationPipe)
+POST {{pasarela}}/estaciones
+Content-Type: application/json
+
+{
+  "gestorId": "murcia",
+  "plan": "ORO",
+  "nombre": "",
+  "capacidad": "veinte",
+  "lat": 37.99,
+  "lon": -1.13
+}
+
+### 3. Latitud fuera de rango (400 Bad Request - Error de dominio)
+POST {{pasarela}}/estaciones
+Content-Type: application/json
+
+{
+  "gestorId": "murcia",
+  "plan": "BASICO",
+  "nombre": "Estación Norte",
+  "capacidad": 15,
+  "lat": 120,
+  "lon": -1.13
+}
+
+### 4. Límite del plan Básico (409 Conflict en la petición 11)
+# NOTA: El repositorio está en memoria, así que hay que reiniciar el servicio
+# de estaciones para empezar el contador de cero.
+POST {{pasarela}}/estaciones
+Content-Type: application/json
+
+{
+  "gestorId": "cartagena",
+  "plan": "BASICO",
+  "nombre": "Puerto de Cartagena",
+  "capacidad": 25,
+  "lat": 37.60,
+  "lon": -0.98
+}
+
+### 5. Gestor con plan Premium (siempre 201 Created)
+POST {{pasarela}}/estaciones
+Content-Type: application/json
+
+{
+  "gestorId": "lorca",
+  "plan": "PREMIUM",
+  "nombre": "Alameda de la Constitución",
+  "capacidad": 40,
+  "lat": 37.67,
+  "lon": -1.70
+}
