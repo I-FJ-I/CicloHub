@@ -7,6 +7,8 @@ import { EstacionesPort } from '../src/domain/ports/estaciones.port';
 import { CODIGO_LIMITE_PLAN } from '@app/messaging-contracts';
 import { ESTACIONES_CLIENT } from '../src/infrastructure/config/tokens';
 
+const GESTOR = '3f1c2a4b-5d6e-4f70-8a9b-0c1d2e3f4a5b';
+
 describe('Pasarela (e2e)', () => {
   let app: INestApplication<App>;
   const puerto = { salud: jest.fn(), alta: jest.fn() };
@@ -38,7 +40,7 @@ describe('Pasarela (e2e)', () => {
       .expect({ status: 'UP' }));
 
   const cuerpo = {
-    gestorId: 'murcia',
+    gestorId: GESTOR,
     plan: 'BASICO',
     nombre: 'Plaza Circular',
     capacidad: 20,
@@ -73,6 +75,19 @@ describe('Pasarela (e2e)', () => {
       .post('/estaciones')
       .send({ ...cuerpo, capacidad: 0 })
       .expect(400);
+  });
+
+  it('gestorId que no es un UUID → 400 con el mensaje de estaciones', async () => {
+    const mensaje = 'El identificador del gestor debe ser un UUID v4: murcia';
+    puerto.alta.mockResolvedValue({
+      ok: false,
+      error: { codigo: 'GESTOR_ID_INVALIDO', mensaje },
+    });
+    const respuesta = await request(app.getHttpServer())
+      .post('/estaciones')
+      .send({ ...cuerpo, gestorId: 'murcia' })
+      .expect(400);
+    expect((respuesta.body as { message: string }).message).toBe(mensaje);
   });
 
   it('límite del plan → 409', async () => {

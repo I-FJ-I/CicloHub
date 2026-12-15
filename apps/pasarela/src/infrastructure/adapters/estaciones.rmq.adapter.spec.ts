@@ -4,6 +4,8 @@ import { ESTACIONES_PATTERNS } from '@app/messaging-contracts';
 import { EstacionesRmqAdapter } from './estaciones.rmq.adapter';
 import type { AltaEstacionPeticion } from '@app/messaging-contracts';
 
+const GESTOR = '3f1c2a4b-5d6e-4f70-8a9b-0c1d2e3f4a5b';
+
 describe('EstacionesRmqAdapter', () => {
   describe('salud', () => {
     it('envía el patrón de salud por el canal y devuelve la respuesta', async () => {
@@ -20,7 +22,7 @@ describe('EstacionesRmqAdapter', () => {
 
   describe('alta', () => {
     const peticion: AltaEstacionPeticion = {
-      gestorId: 'murcia',
+      gestorId: GESTOR,
       plan: 'BASICO',
       nombre: 'Plaza Circular',
       capacidad: 20,
