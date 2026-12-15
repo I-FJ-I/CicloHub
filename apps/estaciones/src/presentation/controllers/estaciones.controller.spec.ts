@@ -51,7 +51,7 @@ describe('EstacionesController', () => {
   it('datos inválidos: devuelve el código del error de dominio', async () => {
     const r = await controller.alta(peticion({ lat: 100 }));
 
-    expect(!r.ok && r.error.codigo).toBe('COORDENADAS_INVALIDAS');
+    expect(!r.ok && r.error.codigo).toBe('LATITUD_INVALIDA');
   });
 
   it('plan Básico: la undécima estación devuelve el código del límite', async () => {

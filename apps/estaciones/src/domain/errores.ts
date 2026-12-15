@@ -1,12 +1,21 @@
 import { DomainError } from '@app/core';
 import { Plan } from './plan';
 
-export class CoordenadasInvalidasError implements DomainError {
-  readonly codigo = 'COORDENADAS_INVALIDAS';
+export class LatitudInvalidaError implements DomainError {
+  readonly codigo = 'LATITUD_INVALIDA';
   readonly mensaje: string;
 
-  constructor(lat: number, lon: number) {
-    this.mensaje = `Coordenadas fuera de rango: (${lat}, ${lon})`;
+  constructor(latitud: number) {
+    this.mensaje = `La latitud debe estar entre -90 y 90: ${latitud}`;
+  }
+}
+
+export class LongitudInvalidaError implements DomainError {
+  readonly codigo = 'LONGITUD_INVALIDA';
+  readonly mensaje: string;
+
+  constructor(longitud: number) {
+    this.mensaje = `La longitud debe estar entre -180 y 180: ${longitud}`;
   }
 }
 
@@ -33,9 +42,9 @@ export class LimitePlanAlcanzadoError implements DomainError {
   }
 }
 
+export type ErrorCoordenadas = LatitudInvalidaError | LongitudInvalidaError;
+
 export type ErrorCrearEstacion =
-  | CoordenadasInvalidasError
-  | NombreEstacionInvalidoError
-  | CapacidadInvalidaError;
+  NombreEstacionInvalidoError | CapacidadInvalidaError | ErrorCoordenadas;
 
 export type ErrorAltaEstacion = ErrorCrearEstacion | LimitePlanAlcanzadoError;

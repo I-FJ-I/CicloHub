@@ -1,7 +1,7 @@
 import { Coordenadas } from '../value-objects/coordenadas';
 import {
   CapacidadInvalidaError,
-  CoordenadasInvalidasError,
+  LatitudInvalidaError,
   NombreEstacionInvalidoError,
 } from '../errores';
 import { DatosEstacion, Estacion } from './estacion';
@@ -54,7 +54,7 @@ describe('Estacion', () => {
   it('propaga el error de coordenadas inválidas', () => {
     const r = Estacion.crear({ ...datosValidos, lat: 100 });
 
-    expect(!r.ok && r.error).toBeInstanceOf(CoordenadasInvalidasError);
+    expect(!r.ok && r.error).toBeInstanceOf(LatitudInvalidaError);
   });
 
   it('reconstruir no emite eventos y conserva el id', () => {

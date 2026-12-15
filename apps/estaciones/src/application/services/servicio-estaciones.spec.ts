@@ -1,5 +1,5 @@
 import {
-  CoordenadasInvalidasError,
+  LatitudInvalidaError,
   LimitePlanAlcanzadoError,
 } from '../../domain/errores';
 import { EstacionMemoryRepository } from '../../infrastructure/persistence/estacion.memory.repository';
@@ -80,7 +80,7 @@ describe('EstacionesService.altaEstacion', () => {
 
     const r = await servicio.altaEstacion(cmd({ lat: 100 }));
 
-    expect(!r.ok && r.error).toBeInstanceOf(CoordenadasInvalidasError);
+    expect(!r.ok && r.error).toBeInstanceOf(LatitudInvalidaError);
     expect(contar).not.toHaveBeenCalled();
   });
 });
