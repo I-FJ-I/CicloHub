@@ -2,7 +2,39 @@ export const ESTACIONES_QUEUE = 'estaciones';
 
 export const ESTACIONES_PATTERNS = {
   HEALTH: 'estaciones.health',
+  ALTA: 'estaciones.alta',
 } as const;
+
+export const PLANES = ['BASICO', 'PREMIUM'] as const;
+export type PlanContrato = (typeof PLANES)[number];
+
+export const CODIGO_LIMITE_PLAN = 'LIMITE_PLAN_ALCANZADO';
+
+export interface AltaEstacionPeticion {
+  gestorId: string;
+  plan: PlanContrato;
+  nombre: string;
+  capacidad: number;
+  lat: number;
+  lon: number;
+}
+
+export interface EstacionCreada {
+  id: string;
+  gestorId: string;
+  nombre: string;
+  capacidad: number;
+  lat: number;
+  lon: number;
+}
+
+export interface ErrorContrato {
+  codigo: string;
+  mensaje: string;
+}
+
+export type AltaEstacionRespuesta =
+  { ok: true; estacion: EstacionCreada } | { ok: false; error: ErrorContrato };
 
 export interface EstadoSalud {
   status: 'UP';
