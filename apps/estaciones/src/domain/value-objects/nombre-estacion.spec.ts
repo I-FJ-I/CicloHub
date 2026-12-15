@@ -1,5 +1,8 @@
 import { LONGITUD_MAXIMA_NOMBRE, NombreEstacion } from './nombre-estacion';
-import { NombreEstacionInvalidoError } from '../errores';
+import {
+  NombreEstacionDemasiadoLargoError,
+  NombreEstacionVacioError,
+} from '../errores';
 
 describe('NombreEstacion', () => {
   it('quita los espacios de los extremos', () => {
@@ -14,12 +17,21 @@ describe('NombreEstacion', () => {
     expect(r.ok).toBe(true);
   });
 
-  it.each(['', '   ', 'a'.repeat(LONGITUD_MAXIMA_NOMBRE + 1)])(
-    'rechaza "%s"',
-    (valor) => {
-      const r = NombreEstacion.crear(valor);
+  it('no cuenta los espacios de los extremos para la longitud', () => {
+    const r = NombreEstacion.crear(`  ${'a'.repeat(LONGITUD_MAXIMA_NOMBRE)}  `);
 
-      expect(!r.ok && r.error).toBeInstanceOf(NombreEstacionInvalidoError);
-    },
-  );
+    expect(r.ok).toBe(true);
+  });
+
+  it.each(['', '   '])('rechaza el nombre vacío "%s"', (valor) => {
+    const r = NombreEstacion.crear(valor);
+
+    expect(!r.ok && r.error).toBeInstanceOf(NombreEstacionVacioError);
+  });
+
+  it('rechaza el nombre demasiado largo', () => {
+    const r = NombreEstacion.crear('a'.repeat(LONGITUD_MAXIMA_NOMBRE + 1));
+
+    expect(!r.ok && r.error).toBeInstanceOf(NombreEstacionDemasiadoLargoError);
+  });
 });

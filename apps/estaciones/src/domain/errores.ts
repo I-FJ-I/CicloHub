@@ -10,12 +10,17 @@ export class GestorIdInvalidoError implements DomainError {
   }
 }
 
-export class NombreEstacionInvalidoError implements DomainError {
-  readonly codigo = 'NOMBRE_INVALIDO';
+export class NombreEstacionVacioError implements DomainError {
+  readonly codigo = 'NOMBRE_VACIO';
+  readonly mensaje = 'El nombre de la estación no puede estar vacío';
+}
+
+export class NombreEstacionDemasiadoLargoError implements DomainError {
+  readonly codigo = 'NOMBRE_DEMASIADO_LARGO';
   readonly mensaje: string;
 
-  constructor(nombre: string, longitudMaxima: number) {
-    this.mensaje = `El nombre de la estación no puede estar vacío ni superar ${longitudMaxima} caracteres: "${nombre}"`;
+  constructor(longitud: number, longitudMaxima: number) {
+    this.mensaje = `El nombre de la estación tiene ${longitud} caracteres y el máximo es ${longitudMaxima}`;
   }
 }
 
@@ -55,11 +60,14 @@ export class LimitePlanAlcanzadoError implements DomainError {
   }
 }
 
+export type ErrorNombreEstacion =
+  NombreEstacionVacioError | NombreEstacionDemasiadoLargoError;
+
 export type ErrorCoordenadas = LatitudInvalidaError | LongitudInvalidaError;
 
 export type ErrorCrearEstacion =
   | GestorIdInvalidoError
-  | NombreEstacionInvalidoError
+  | ErrorNombreEstacion
   | CapacidadInvalidaError
   | ErrorCoordenadas;
 

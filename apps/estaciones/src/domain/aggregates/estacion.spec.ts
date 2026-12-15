@@ -6,7 +6,8 @@ import {
   CapacidadInvalidaError,
   GestorIdInvalidoError,
   LatitudInvalidaError,
-  NombreEstacionInvalidoError,
+  NombreEstacionDemasiadoLargoError,
+  NombreEstacionVacioError,
 } from '../errores';
 import { DatosEstacion, Estacion } from './estacion';
 import { EstacionDadaDeAltaEvent } from '../events/eventos';
@@ -48,7 +49,8 @@ describe('Estacion', () => {
   // comprueba que el agregado propaga el error de cada uno.
   it.each([
     [{ gestorId: 'murcia' }, GestorIdInvalidoError],
-    [{ nombre: '' }, NombreEstacionInvalidoError],
+    [{ nombre: '' }, NombreEstacionVacioError],
+    [{ nombre: 'a'.repeat(101) }, NombreEstacionDemasiadoLargoError],
     [{ capacidad: 0 }, CapacidadInvalidaError],
     [{ lat: 100 }, LatitudInvalidaError],
   ])('propaga el error del VO con %o', (cambios, tipoError) => {
