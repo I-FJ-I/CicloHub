@@ -31,7 +31,7 @@ export class EstacionesController {
   @Post()
   async alta(@Body() dto: AltaEstacionDto): Promise<EstacionCreada> {
     const respuesta = await this.estaciones.alta(dto).catch(() => {
-      throw new ServiceUnavailableException('estaciones no respone');
+      throw new ServiceUnavailableException('estaciones no responde');
     });
 
     if (respuesta.ok) {

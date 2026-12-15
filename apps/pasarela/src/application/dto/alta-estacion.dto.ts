@@ -8,21 +8,21 @@ import type {
 export class AltaEstacionDto implements AltaEstacionPeticion {
   @IsString()
   @IsNotEmpty()
-  gestorId: string;
+  gestorId!: string;
 
   @IsIn(PLANES)
-  plan: PlanContrato;
+  plan!: PlanContrato;
 
   @IsString()
   @IsNotEmpty()
-  nombre: string;
+  nombre!: string;
 
   @IsInt()
-  capacidad: number;
+  capacidad!: number;
 
   @IsNumber()
-  lat: number;
+  lat!: number;
 
   @IsNumber()
-  lon: number;
+  lon!: number;
 }

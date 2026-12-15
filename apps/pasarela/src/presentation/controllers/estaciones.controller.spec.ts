@@ -7,26 +7,28 @@ import { CODIGO_LIMITE_PLAN } from '@app/messaging-contracts';
 import { AltaEstacionDto } from '../../application/dto/alta-estacion.dto';
 import { EstacionesController } from './estaciones.controller';
 
-describe('GET /estaciones/health', () => {
+describe('EstacionesController (pasarela)', () => {
   const crear = (puerto: { salud?: jest.Mock; alta?: jest.Mock }) =>
     new EstacionesController({
       salud: puerto.salud ?? jest.fn(),
       alta: puerto.alta ?? jest.fn(),
     });
 
-  it('devuelve el estado que informa el puerto', async () => {
-    const estado = { status: 'UP' as const, servicio: 'estaciones' };
-    await expect(
-      crear({ salud: jest.fn().mockResolvedValue(estado) }).health(),
-    ).resolves.toEqual(estado);
-  });
+  describe('GET /estaciones/health', () => {
+    it('devuelve el estado que informa el puerto', async () => {
+      const estado = { status: 'UP' as const, servicio: 'estaciones' };
+      await expect(
+        crear({ salud: jest.fn().mockResolvedValue(estado) }).health(),
+      ).resolves.toEqual(estado);
+    });
 
-  it('responde 503 si el puerto falla', async () => {
-    await expect(
-      crear({
-        salud: jest.fn().mockRejectedValue(new Error('timeout')),
-      }).health(),
-    ).rejects.toBeInstanceOf(ServiceUnavailableException);
+    it('responde 503 si el puerto falla', async () => {
+      await expect(
+        crear({
+          salud: jest.fn().mockRejectedValue(new Error('timeout')),
+        }).health(),
+      ).rejects.toBeInstanceOf(ServiceUnavailableException);
+    });
   });
 
   describe('POST /estaciones', () => {
