@@ -1,0 +1,14 @@
+node_modules
+dist
+coverage
+reports
+.git
+.github
+.githooks
+.devcontainer
+.vscode
+request
+*.md
+.env
+docker-compose*.yml
+Dockerfile
