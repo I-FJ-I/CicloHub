@@ -21,8 +21,7 @@
     "test:cov": "jest --coverage",
     "test:debug": "node --inspect-brk -r tsconfig-paths/register -r ts-node/register node_modules/.bin/jest --runInBand",
     "test:e2e": "jest --config ./apps/pasarela/test/jest-e2e.json && jest --config ./apps/estaciones/test/jest-e2e.json",
-    "infra:up": "docker compose -f docker-compose.dev.yml up -d --wait && sh scripts/crear-topics.sh",
-    "infra:down": "docker compose -f docker-compose.dev.yml down",
+    "infra:up": "docker compose -f docker-compose.dev.yml up -d --wait && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --disable-warning=TimeoutNegativeWarning scripts/crear-topics.mjs",    "infra:down": "docker compose -f docker-compose.dev.yml down",
     "sonar": "docker run --rm --network host -e SONAR_HOST_URL=http://localhost:9000 -e SONAR_TOKEN -v \"$PWD:/usr/src\" sonarsource/sonar-scanner-cli",
     "typecheck": "tsc --noEmit"
   },

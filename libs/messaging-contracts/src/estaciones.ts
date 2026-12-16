@@ -2,6 +2,9 @@
 export const ESTACIONES_GRUPO = 'estaciones';
 
 // Cada patrón es un topic de Kafka; la respuesta va a «<topic>.reply».
+// scripts/crear-topics.mjs crea los topics a partir de esta lista.
+// Los *.reply tienen 1 partición: solo admite una réplica de la pasarela
+// (ver README, «Una sola réplica de la pasarela»).
 export const ESTACIONES_PATTERNS = {
   HEALTH: 'estaciones.health',
   ALTA: 'estaciones.alta',
