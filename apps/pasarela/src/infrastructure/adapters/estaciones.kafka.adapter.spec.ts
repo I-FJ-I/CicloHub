@@ -18,11 +18,8 @@ describe('EstacionesKafkaAdapter', () => {
 
       await adapter.onModuleInit();
 
-      expect(subscribeToResponseOf).toHaveBeenCalledWith(
-        ESTACIONES_PATTERNS.HEALTH,
-      );
-      expect(subscribeToResponseOf).toHaveBeenCalledWith(
-        ESTACIONES_PATTERNS.ALTA,
+      Object.values(ESTACIONES_PATTERNS).forEach((patron) =>
+        expect(subscribeToResponseOf).toHaveBeenCalledWith(patron),
       );
       expect(connect).toHaveBeenCalled();
     });
@@ -73,6 +70,37 @@ describe('EstacionesKafkaAdapter', () => {
       jest.advanceTimersByTime(3000);
 
       await expect(promesa).rejects.toThrow();
+    });
+  });
+
+  describe('consultas', () => {
+    const ESTACION = '9b2e4c6a-1d3f-4a5b-8c7d-6e5f4a3b2c1d';
+
+    it('listar envía el patrón de listado con la consulta', async () => {
+      const respuesta = { ok: true, estaciones: [] };
+      const send = jest.fn().mockReturnValue(of(respuesta));
+      const adapter = new EstacionesKafkaAdapter({
+        send,
+      } as unknown as ClientKafkaProxy);
+
+      await expect(adapter.listar({ gestorId: GESTOR })).resolves.toEqual(
+        respuesta,
+      );
+      expect(send).toHaveBeenCalledWith(ESTACIONES_PATTERNS.LISTAR, {
+        gestorId: GESTOR,
+      });
+    });
+
+    it('obtener envía el patrón de detalle con gestor e id', async () => {
+      const consulta = { gestorId: GESTOR, id: ESTACION };
+      const respuesta = { ok: true, estacion: { id: ESTACION } };
+      const send = jest.fn().mockReturnValue(of(respuesta));
+      const adapter = new EstacionesKafkaAdapter({
+        send,
+      } as unknown as ClientKafkaProxy);
+
+      await expect(adapter.obtener(consulta)).resolves.toEqual(respuesta);
+      expect(send).toHaveBeenCalledWith(ESTACIONES_PATTERNS.OBTENER, consulta);
     });
   });
 });
