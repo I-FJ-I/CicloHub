@@ -1,14 +1,10 @@
 services:
-  rabbitmq:
-    image: rabbitmq:4-management
+  kafka:
+    image: apache/kafka:4.1.2
     ports:
-      - "5672:5672"     # AMQP: por aquí hablan las apps
-      - "15672:15672"   # interfaz web de administración
-    environment:
-      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-ciclohub}
-      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASS:-ciclohub}
+      - "9092:9092"   # Kafka: por aquí hablan las apps
     healthcheck:
-      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:9092 > /dev/null 2>&1"]
       interval: 10s
-      timeout: 5s
-      retries: 5
+      timeout: 10s
+      retries: 10

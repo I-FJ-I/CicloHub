@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs';
 import { NestFactory } from '@nestjs/core';
 import { MicroserviceOptions, Transport } from '@nestjs/microservices';
-import { ESTACIONES_QUEUE } from '@app/messaging-contracts';
+import { ESTACIONES_GRUPO } from '@app/messaging-contracts';
 import { EstacionesModule } from './estaciones.module';
 
 if (existsSync('.env')) process.loadEnvFile('.env');
@@ -9,11 +9,13 @@ if (existsSync('.env')) process.loadEnvFile('.env');
 async function bootstrap() {
   const app = await NestFactory.create(EstacionesModule);
   app.connectMicroservice<MicroserviceOptions>({
-    transport: Transport.RMQ,
+    transport: Transport.KAFKA,
     options: {
-      urls: [process.env.RABBITMQ_URL ?? 'amqp://localhost:5672'],
-      queue: ESTACIONES_QUEUE,
-      queueOptions: { durable: true },
+      client: {
+        clientId: 'estaciones',
+        brokers: (process.env.KAFKA_BROKERS ?? 'localhost:9092').split(','),
+      },
+      consumer: { groupId: ESTACIONES_GRUPO },
     },
   });
   await app.startAllMicroservices();

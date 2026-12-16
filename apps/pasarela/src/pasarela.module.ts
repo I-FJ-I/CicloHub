@@ -1,9 +1,8 @@
 import { Module } from '@nestjs/common';
 import { ClientsModule, Transport } from '@nestjs/microservices';
-import { ESTACIONES_QUEUE } from '@app/messaging-contracts';
 import { EstacionesController } from '../src/presentation/controllers/estaciones.controller';
 import { EstacionesPort } from '../src/domain/ports/estaciones.port';
-import { EstacionesRmqAdapter } from '../src/infrastructure/adapters/estaciones.rmq.adapter';
+import { EstacionesKafkaAdapter } from '../src/infrastructure/adapters/estaciones.kafka.adapter';
 import { HealthController } from '../src/presentation/controllers/health.controller';
 import { ESTACIONES_CLIENT } from '../src/infrastructure/config/tokens';
 
@@ -13,17 +12,22 @@ import { ESTACIONES_CLIENT } from '../src/infrastructure/config/tokens';
       {
         name: ESTACIONES_CLIENT,
         useFactory: () => ({
-          transport: Transport.RMQ,
+          transport: Transport.KAFKA,
           options: {
-            urls: [process.env.RABBITMQ_URL ?? 'amqp://localhost:5672'],
-            queue: ESTACIONES_QUEUE,
-            queueOptions: { durable: true },
+            client: {
+              clientId: 'pasarela',
+              brokers: (process.env.KAFKA_BROKERS ?? 'localhost:9092').split(
+                ',',
+              ),
+            },
+            // Grupo propio para leer las respuestas (topics *.reply).
+            consumer: { groupId: 'pasarela' },
           },
         }),
       },
     ]),
   ],
   controllers: [HealthController, EstacionesController],
-  providers: [{ provide: EstacionesPort, useClass: EstacionesRmqAdapter }],
+  providers: [{ provide: EstacionesPort, useClass: EstacionesKafkaAdapter }],
 })
 export class PasarelaModule {}

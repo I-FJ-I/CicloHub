@@ -105,13 +105,25 @@ Todo el equipo trabaja en el mismo entorno: **Node 24**, npm, Docker y GitHub CL
 
 ```bash
 cp .env.example .env
-npm run infra:up                        # RabbitMQ (interfaz en http://localhost:15672, ciclohub/ciclohub)
+npm run infra:up                        # Kafka en localhost:9092 y creación de topics
 npm run start:estaciones                # → :3001
 npm run start:pasarela                  # pasarela → :3000
-curl localhost:3000/estaciones/health   # pasarela → RabbitMQ → estaciones
+curl localhost:3000/estaciones/health   # pasarela → Kafka → estaciones
 ```
 
 Pruebas manuales de los endpoints en `request/` (extensión REST Client).
+
+**Una sola réplica de la pasarela.** La pasarela pide a `estaciones` con petición-respuesta de NestJS sobre Kafka, y cada respuesta llega a la partición del topic `<patrón>.reply` que tiene asignada la réplica que preguntó. Los topics `*.reply` tienen **una partición**, así que solo puede haber **una pasarela** a la vez: con dos, la que se queda sin partición responde 503 a los 3 s.
+
+Para tener más de una réplica haría falta:
+
+1. Crear los topics `*.reply` con, como mínimo, una partición por réplica (`numPartitions` en `scripts/crear-topics.mjs`, o `kafka-topics.sh --alter` si ya existen).
+
+2. Si se amplían topics que ya existen, reiniciar también `estaciones` (su productor guarda los metadatos con la partición antigua).
+
+3. Mantener réplicas ≤ particiones al escalar (p. ej. en el Deployment de Kubernetes).
+
+Alternativas descartadas: un grupo de consumidores por réplica (todas reciben todas las respuestas y se acumulan grupos) o sacar la petición-respuesta de Kafka.
 
 *Las instrucciones de arranque de los servicios y la configuración de variables de entorno se añadirán conforme avance la Iteración 1.*
 
