@@ -113,6 +113,29 @@ curl localhost:3000/estaciones/health   # pasarela → Kafka → estaciones
 
 Pruebas manuales de los endpoints en `request/` (extensión REST Client).
 
+### Levantar todo con Docker
+
+Hay dos ficheros de Compose:
+
+| Fichero | Para qué |
+| --- | --- |
+| `docker-compose.dev.yml` | Desarrollar con npm: solo Kafka, en `localhost:9092` (`npm run infra:up`). |
+| `docker-compose.yml` | Entorno completo en contenedores: Kafka, creación de topics, `estaciones` y `pasarela`. |
+
+```bash
+npm run infra:down                         # si tienes levantado el Kafka de desarrollo
+docker compose up -d --build --wait        # construye las imágenes y espera a que todo esté sano
+docker compose ps -a                       # kafka, estaciones y pasarela (healthy); crear-topics Exited (0)
+curl localhost:3000/health                 # {"status":"UP"}
+curl localhost:3000/estaciones/health      # pasarela → Kafka → estaciones
+docker compose down -v                     # parar y borrar
+```
+
+* **Imágenes:** un solo [`Dockerfile`](Dockerfile) multietapa para las dos apps (`--build-arg APP=pasarela|estaciones`). La imagen final usa `node:24-slim`, se ejecuta con un usuario sin privilegios de root y tiene un `HEALTHCHECK` contra `/health`.
+* **Topics:** el servicio `crear-topics` ejecuta `scripts/crear-topics.mjs` (el mismo script que `npm run infra:up`) antes de arrancar las apps. La creación automática de topics de Kafka está desactivada.
+* **Kafka** no se publica en el equipo: las apps lo encuentran como `kafka:9092` dentro de la red de Compose. Solo se expone la pasarela, en el puerto `3000`.
+* **No escales la pasarela** (`--scale pasarela=2`): mira el aviso de abajo.
+
 **Una sola réplica de la pasarela.** La pasarela pide a `estaciones` con petición-respuesta de NestJS sobre Kafka, y cada respuesta llega a la partición del topic `<patrón>.reply` que tiene asignada la réplica que preguntó. Los topics `*.reply` tienen **una partición**, así que solo puede haber **una pasarela** a la vez: con dos, la que se queda sin partición responde 503 a los 3 s.
 
 Para tener más de una réplica haría falta:
