@@ -10,6 +10,25 @@ export class GestorIdInvalidoError implements DomainError {
   }
 }
 
+export class EstacionIdInvalidoError implements DomainError {
+  readonly codigo = 'ESTACION_ID_INVALIDO';
+  readonly mensaje: string;
+
+  constructor(id: string) {
+    this.mensaje = `El identificador de la estación debe ser un UUID v4: ${id}`;
+  }
+}
+
+// Mismo error si no existe o si es de otro gestor: no se revela que existe
+export class EstacionNoEncontradaError implements DomainError {
+  readonly codigo = 'ESTACION_NO_ENCONTRADA';
+  readonly mensaje: string;
+
+  constructor(id: string) {
+    this.mensaje = `No existe la estación ${id}`;
+  }
+}
+
 export class NombreEstacionVacioError implements DomainError {
   readonly codigo = 'NOMBRE_VACIO';
   readonly mensaje = 'El nombre de la estación no puede estar vacío';
@@ -72,3 +91,8 @@ export type ErrorCrearEstacion =
   | ErrorCoordenadas;
 
 export type ErrorAltaEstacion = ErrorCrearEstacion | LimitePlanAlcanzadoError;
+
+export type ErrorListarEstaciones = GestorIdInvalidoError;
+
+export type ErrorObtenerEstacion =
+  GestorIdInvalidoError | EstacionIdInvalidoError | EstacionNoEncontradaError;

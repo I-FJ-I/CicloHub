@@ -6,6 +6,10 @@ import type {
   EstadoSalud,
   AltaEstacionPeticion,
   AltaEstacionRespuesta,
+  ListarEstacionesConsulta,
+  ListarEstacionesRespuesta,
+  ObtenerEstacionConsulta,
+  ObtenerEstacionRespuesta,
 } from '@app/messaging-contracts';
 import { ESTACIONES_CLIENT } from '../config/tokens';
 import { EstacionesPort } from '../../domain/ports/estaciones.port';
@@ -33,18 +37,38 @@ export class EstacionesKafkaAdapter
   }
 
   salud(): Promise<EstadoSalud> {
-    return lastValueFrom(
-      this.client
-        .send<EstadoSalud>(ESTACIONES_PATTERNS.HEALTH, {})
-        .pipe(timeout(TIEMPO_MAXIMO_MS)),
-    );
+    return this.enviar<EstadoSalud>(ESTACIONES_PATTERNS.HEALTH, {});
   }
 
   alta(peticion: AltaEstacionPeticion): Promise<AltaEstacionRespuesta> {
+    return this.enviar<AltaEstacionRespuesta>(
+      ESTACIONES_PATTERNS.ALTA,
+      peticion,
+    );
+  }
+
+  listar(
+    consulta: ListarEstacionesConsulta,
+  ): Promise<ListarEstacionesRespuesta> {
+    return this.enviar<ListarEstacionesRespuesta>(
+      ESTACIONES_PATTERNS.LISTAR,
+      consulta,
+    );
+  }
+
+  obtener(
+    consulta: ObtenerEstacionConsulta,
+  ): Promise<ObtenerEstacionRespuesta> {
+    return this.enviar<ObtenerEstacionRespuesta>(
+      ESTACIONES_PATTERNS.OBTENER,
+      consulta,
+    );
+  }
+
+  // Envía y espera la respuesta como mucho TIEMPO_MAXIMO_MS
+  private enviar<T>(patron: string, datos: object): Promise<T> {
     return lastValueFrom(
-      this.client
-        .send<AltaEstacionRespuesta>(ESTACIONES_PATTERNS.ALTA, peticion)
-        .pipe(timeout(TIEMPO_MAXIMO_MS)),
+      this.client.send<T>(patron, datos).pipe(timeout(TIEMPO_MAXIMO_MS)),
     );
   }
 }

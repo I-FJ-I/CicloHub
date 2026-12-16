@@ -1,4 +1,7 @@
 import {
+  EstacionIdInvalidoError,
+  EstacionNoEncontradaError,
+  GestorIdInvalidoError,
   LatitudInvalidaError,
   LimitePlanAlcanzadoError,
 } from '../../domain/errores';
@@ -92,5 +95,91 @@ describe('EstacionesService.altaEstacion', () => {
 
     expect(!r.ok && r.error).toBeInstanceOf(LatitudInvalidaError);
     expect(contar).not.toHaveBeenCalled();
+  });
+});
+
+describe('EstacionesService · consultas', () => {
+  const NO_EXISTE = '9b2e4c6a-1d3f-4a5b-8c7d-6e5f4a3b2c1d';
+  let servicio: EstacionesService;
+
+  beforeEach(() => {
+    servicio = new EstacionesService(new EstacionMemoryRepository());
+  });
+
+  const altaDe = async (gestorId: string, nombre: string) => {
+    const r = await servicio.altaEstacion(cmd({ gestorId, nombre }));
+    if (!r.ok) throw new Error('alta de prueba fallida');
+    return r.value;
+  };
+
+  describe('listarEstaciones', () => {
+    it('listado vacío si el gestor no tiene estaciones', async () => {
+      const r = await servicio.listarEstaciones({ gestorId: MURCIA });
+
+      expect(r.ok && r.value).toEqual([]);
+    });
+
+    it('devuelve solo las estaciones del gestor', async () => {
+      const a = await altaDe(MURCIA, 'A');
+      await altaDe(CARTAGENA, 'C');
+
+      const r = await servicio.listarEstaciones({ gestorId: MURCIA });
+
+      expect(r.ok && r.value).toEqual([a]);
+    });
+
+    it('gestorId inválido: error, sin lanzar excepción', async () => {
+      const r = await servicio.listarEstaciones({ gestorId: 'murcia' });
+
+      expect(!r.ok && r.error).toBeInstanceOf(GestorIdInvalidoError);
+    });
+  });
+
+  describe('obtenerEstacion', () => {
+    it('encontrada: devuelve la estación del gestor', async () => {
+      const a = await altaDe(MURCIA, 'A');
+
+      const r = await servicio.obtenerEstacion({
+        gestorId: MURCIA,
+        id: a.id.id,
+      });
+
+      expect(r.ok && r.value).toBe(a);
+    });
+
+    it('no encontrada', async () => {
+      const r = await servicio.obtenerEstacion({
+        gestorId: MURCIA,
+        id: NO_EXISTE,
+      });
+
+      expect(!r.ok && r.error).toBeInstanceOf(EstacionNoEncontradaError);
+    });
+
+    it('de otro gestor: el mismo error que si no existiera', async () => {
+      const c = await altaDe(CARTAGENA, 'C');
+
+      const r = await servicio.obtenerEstacion({
+        gestorId: MURCIA,
+        id: c.id.id,
+      });
+
+      expect(!r.ok && r.error).toBeInstanceOf(EstacionNoEncontradaError);
+    });
+
+    it('id inválido: error, sin lanzar excepción', async () => {
+      const r = await servicio.obtenerEstacion({ gestorId: MURCIA, id: 'abc' });
+
+      expect(!r.ok && r.error).toBeInstanceOf(EstacionIdInvalidoError);
+    });
+
+    it('gestorId inválido: error, sin lanzar excepción', async () => {
+      const r = await servicio.obtenerEstacion({
+        gestorId: 'murcia',
+        id: NO_EXISTE,
+      });
+
+      expect(!r.ok && r.error).toBeInstanceOf(GestorIdInvalidoError);
+    });
   });
 });

@@ -1,19 +1,33 @@
 import {
   BadRequestException,
   ConflictException,
+  NotFoundException,
   ServiceUnavailableException,
 } from '@nestjs/common';
-import { CODIGO_LIMITE_PLAN } from '@app/messaging-contracts';
+import {
+  CODIGO_ESTACION_NO_ENCONTRADA,
+  CODIGO_LIMITE_PLAN,
+} from '@app/messaging-contracts';
 import { AltaEstacionDto } from '../../application/dto/alta-estacion.dto';
+import { EstacionIdParamDto } from '../../application/dto/estacion-id.param.dto';
+import { GestorQueryDto } from '../../application/dto/gestor.query.dto';
 import { EstacionesController } from './estaciones.controller';
 
 const GESTOR = '3f1c2a4b-5d6e-4f70-8a9b-0c1d2e3f4a5b';
+const ESTACION = '9b2e4c6a-1d3f-4a5b-8c7d-6e5f4a3b2c1d';
 
 describe('EstacionesController (pasarela)', () => {
-  const crear = (puerto: { salud?: jest.Mock; alta?: jest.Mock }) =>
+  const crear = (puerto: {
+    salud?: jest.Mock;
+    alta?: jest.Mock;
+    listar?: jest.Mock;
+    obtener?: jest.Mock;
+  }) =>
     new EstacionesController({
       salud: puerto.salud ?? jest.fn(),
       alta: puerto.alta ?? jest.fn(),
+      listar: puerto.listar ?? jest.fn(),
+      obtener: puerto.obtener ?? jest.fn(),
     });
 
   describe('GET /estaciones/health', () => {
@@ -82,6 +96,69 @@ describe('EstacionesController (pasarela)', () => {
       await expect(crear({ alta }).alta(dto)).rejects.toBeInstanceOf(
         ServiceUnavailableException,
       );
+    });
+  });
+
+  describe('GET /estaciones', () => {
+    const query = Object.assign(new GestorQueryDto(), { gestorId: GESTOR });
+
+    it('devuelve las estaciones y pasa el gestor al puerto', async () => {
+      const estaciones = [{ id: ESTACION, gestorId: GESTOR }];
+      const listar = jest.fn().mockResolvedValue({ ok: true, estaciones });
+
+      await expect(crear({ listar }).listar(query)).resolves.toEqual(
+        estaciones,
+      );
+      expect(listar).toHaveBeenCalledWith({ gestorId: GESTOR });
+    });
+
+    it('estaciones no responde → 503', async () => {
+      const listar = jest.fn().mockRejectedValue(new Error('timeout'));
+      await expect(crear({ listar }).listar(query)).rejects.toBeInstanceOf(
+        ServiceUnavailableException,
+      );
+    });
+  });
+
+  describe('GET /estaciones/:id', () => {
+    const params = Object.assign(new EstacionIdParamDto(), { id: ESTACION });
+    const query = Object.assign(new GestorQueryDto(), { gestorId: GESTOR });
+
+    it('devuelve la estación y pasa gestor e id al puerto', async () => {
+      const estacion = { id: ESTACION, gestorId: GESTOR };
+      const obtener = jest.fn().mockResolvedValue({ ok: true, estacion });
+
+      await expect(crear({ obtener }).obtener(params, query)).resolves.toEqual(
+        estacion,
+      );
+      expect(obtener).toHaveBeenCalledWith({ gestorId: GESTOR, id: ESTACION });
+    });
+
+    it('no encontrada (o de otro gestor) → 404', async () => {
+      const obtener = jest.fn().mockResolvedValue({
+        ok: false,
+        error: { codigo: CODIGO_ESTACION_NO_ENCONTRADA, mensaje: 'no existe' },
+      });
+      await expect(
+        crear({ obtener }).obtener(params, query),
+      ).rejects.toBeInstanceOf(NotFoundException);
+    });
+
+    it('id inválido según estaciones → 400', async () => {
+      const obtener = jest.fn().mockResolvedValue({
+        ok: false,
+        error: { codigo: 'ESTACION_ID_INVALIDO', mensaje: 'id' },
+      });
+      await expect(
+        crear({ obtener }).obtener(params, query),
+      ).rejects.toBeInstanceOf(BadRequestException);
+    });
+
+    it('estaciones no responde → 503', async () => {
+      const obtener = jest.fn().mockRejectedValue(new Error('timeout'));
+      await expect(
+        crear({ obtener }).obtener(params, query),
+      ).rejects.toBeInstanceOf(ServiceUnavailableException);
     });
   });
 });

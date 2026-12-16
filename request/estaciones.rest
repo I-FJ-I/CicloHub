@@ -4,6 +4,7 @@
 @lorca = c2d3e4f5-a6b7-4c8d-9e0f-1a2b3c4d5e6f
 
 ### 1. Alta válida (201 Created)
+# @name alta
 POST {{pasarela}}/estaciones
 Content-Type: application/json
 
@@ -82,3 +83,24 @@ Content-Type: application/json
   "lat": 37.99,
   "lon": -1.13
 }
+
+### 7. Listado de las estaciones de un gestor (200; [] si no tiene)
+GET {{pasarela}}/estaciones?gestorId={{murcia}}
+
+### 8. Detalle de la estación creada en la petición 1 (200)
+GET {{pasarela}}/estaciones/{{alta.response.body.id}}?gestorId={{murcia}}
+
+### 9. La misma estación pedida por otro gestor (404: no se revela que existe)
+GET {{pasarela}}/estaciones/{{alta.response.body.id}}?gestorId={{cartagena}}
+
+### 10. Estación que no existe (404)
+GET {{pasarela}}/estaciones/9b2e4c6a-1d3f-4a5b-8c7d-6e5f4a3b2c1d?gestorId={{murcia}}
+
+### 11. Listado sin gestorId (400)
+GET {{pasarela}}/estaciones
+
+### 12. gestorId que no es un UUID (400)
+GET {{pasarela}}/estaciones?gestorId=murcia
+
+### 13. id que no es un UUID (400)
+GET {{pasarela}}/estaciones/abc?gestorId={{murcia}}
