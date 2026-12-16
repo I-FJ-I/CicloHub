@@ -4,6 +4,7 @@
 ![Estado](https://img.shields.io/badge/Estado-Inicialización_/_MVP-blue?style=flat-square)
 ![Arquitectura](https://img.shields.io/badge/Arquitectura-Microservicios_%7C_DDD_%7C_Hexagonal-informational?style=flat-square)
 ![Stack](https://img.shields.io/badge/Stack-NestJS_%7C_React_%7C_Next.js_%7C_React_Native-success?style=flat-square)
+[![CI](https://github.com/I-FJ-I/CicloHub/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/I-FJ-I/CicloHub/actions/workflows/ci.yml)
 
 Plataforma **Software as a Service (SaaS)** para la gestión integral de sistemas de préstamo de bicicletas en municipios, barrios y entidades urbanísticas, orientada a fomentar la movilidad sostenible.
 
