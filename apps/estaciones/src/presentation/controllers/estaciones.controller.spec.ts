@@ -1,4 +1,7 @@
-import { CODIGO_LIMITE_PLAN } from '@app/messaging-contracts';
+import {
+  CODIGO_ESTACION_NO_ENCONTRADA,
+  CODIGO_LIMITE_PLAN,
+} from '@app/messaging-contracts';
 import type { AltaEstacionPeticion } from '@app/messaging-contracts';
 import { EstacionesService } from '../../application/services/servicio-estaciones';
 import { EstacionMemoryRepository } from '../../infrastructure/persistence/estacion.memory.repository';
@@ -63,5 +66,64 @@ describe('EstacionesController', () => {
     const r = await controller.alta(peticion());
 
     expect(!r.ok && r.error.codigo).toBe(CODIGO_LIMITE_PLAN);
+  });
+
+  describe('consultas', () => {
+    const CARTAGENA = '7a8b9c0d-1e2f-4a3b-9c4d-5e6f7a8b9c0d';
+
+    const idDeAlta = async (gestorId: string): Promise<string> => {
+      const r = await controller.alta(peticion({ gestorId }));
+      if (!r.ok) throw new Error('alta de prueba fallida');
+      return r.estacion.id;
+    };
+
+    it('listar: devuelve las estaciones del gestor en el contrato', async () => {
+      const id = await idDeAlta(MURCIA);
+      await idDeAlta(CARTAGENA);
+
+      const r = await controller.listar({ gestorId: MURCIA });
+
+      expect(r).toEqual({
+        ok: true,
+        estaciones: [
+          {
+            id,
+            gestorId: MURCIA,
+            nombre: 'Plaza Circular',
+            capacidad: 20,
+            lat: 37.99,
+            lon: -1.13,
+          },
+        ],
+      });
+    });
+
+    it('listar: gestorId inválido devuelve su código', async () => {
+      const r = await controller.listar({ gestorId: 'murcia' });
+
+      expect(!r.ok && r.error.codigo).toBe('GESTOR_ID_INVALIDO');
+    });
+
+    it('obtener: devuelve la estación del gestor', async () => {
+      const id = await idDeAlta(MURCIA);
+
+      const r = await controller.obtener({ gestorId: MURCIA, id });
+
+      expect(r.ok && r.estacion.id).toBe(id);
+    });
+
+    it('obtener: la de otro gestor devuelve no encontrada', async () => {
+      const id = await idDeAlta(CARTAGENA);
+
+      const r = await controller.obtener({ gestorId: MURCIA, id });
+
+      expect(!r.ok && r.error.codigo).toBe(CODIGO_ESTACION_NO_ENCONTRADA);
+    });
+
+    it('obtener: id inválido devuelve su código', async () => {
+      const r = await controller.obtener({ gestorId: MURCIA, id: 'abc' });
+
+      expect(!r.ok && r.error.codigo).toBe('ESTACION_ID_INVALIDO');
+    });
   });
 });
