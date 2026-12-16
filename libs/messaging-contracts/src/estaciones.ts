@@ -1,5 +1,7 @@
-export const ESTACIONES_QUEUE = 'estaciones';
+// Grupo de consumidores de Kafka del microservicio estaciones.
+export const ESTACIONES_GRUPO = 'estaciones';
 
+// Cada patrón es un topic de Kafka; la respuesta va a «<topic>.reply».
 export const ESTACIONES_PATTERNS = {
   HEALTH: 'estaciones.health',
   ALTA: 'estaciones.alta',
