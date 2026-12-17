@@ -1,7 +1,7 @@
 # CicloHub
 
 ![UMU](https://img.shields.io/badge/Universidad_de_Murcia-MISum-red?style=flat-square)
-![Estado](https://img.shields.io/badge/Estado-Inicialización_/_MVP-blue?style=flat-square)
+![Versión](https://img.shields.io/github/v/tag/I-FJ-I/CicloHub?label=versión&style=flat-square)
 ![Arquitectura](https://img.shields.io/badge/Arquitectura-Microservicios_%7C_DDD_%7C_Hexagonal-informational?style=flat-square)
 ![Stack](https://img.shields.io/badge/Stack-NestJS_%7C_React_%7C_Next.js_%7C_React_Native-success?style=flat-square)
 [![CI](https://github.com/I-FJ-I/CicloHub/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/I-FJ-I/CicloHub/actions/workflows/ci.yml)
@@ -30,13 +30,26 @@ Plataforma **Software as a Service (SaaS)** para la gestión integral de sistema
 
 ---
 
-## Arquitectura y Stack Tecnológico Previsto
+## Arquitectura y Stack Tecnológico
+
+### Implementado (v0.1.0)
+
+| Área | Qué hay |
+| --- | --- |
+| Backend | Monorepo NestJS con dos aplicaciones: `pasarela` (API HTTP) y `estaciones` (microservicio), y las librerías `@app/core` y `@app/messaging-contracts`. Arquitectura hexagonal y DDD en `estaciones`. |
+| Mensajería | Kafka (petición-respuesta de NestJS, `Transport.KAFKA`). |
+| Persistencia | En memoria (PostgreSQL + PostGIS en curso, #32). |
+| Calidad | ESLint + Prettier, Jest (unitarios y e2e), SonarQube Cloud. |
+| Contenedores | `Dockerfile` multietapa y Docker Compose (desarrollo y entorno completo). |
+| CI/CD | GitHub Actions (`ci.yml`, `release.yml`) e imágenes en GitHub Container Registry. |
+
+### Previsto
 
 El desarrollo del Producto Mínimo Viable (MVP) sigue un enfoque evolutivo e incremental:
 
 * **Backend:**
   * **Runtime & Framework:** Node.js con NestJS.
-  * **Diseño y Arquitectura:** Arquitectura Limpia / Hexagonal, Domain-Driven Design (DDD), microservicios orientados a eventos y aplicación de patrones **CQRS** y **Event Sourcing**.
+  * **Diseño y Arquitectura:** Arquitectura Limpia / Hexagonal, Domain-Driven Design (DDD), microservicios orientados a eventos sobre **Kafka** y aplicación de patrones **CQRS** y **Event Sourcing**.
   * **APIs:** API Gateway bajo especificación **OpenAPI** y módulo de consultas mediante **GraphQL**.
 * **Frontend & Movilidad:**
   * **Web:** Evolución desde arquitectura MVC hacia componentes con **React** y **Next.js**, incorporando capacidades de **PWA** (*Progressive Web App*).
@@ -65,18 +78,31 @@ Este repositorio centraliza los artefactos, documentación y código derivados d
 
 ---
 
-## Estructura Inicial del Repositorio
+## Estructura del Repositorio
 
 ```text
-ciclohub/
-├── .github/                # Workflows de CI/CD y plantillas del repositorio
-├── docs/                   # Documentación de arquitectura, modelo de datos, planes de prueba y gestión ágil
-├── request/                # Ficheros .rest para pruebas manuales de endpoints
-├── services/               # Microservicios del backend (NestJS)
-├── frontend/               # Aplicación web (MVC -> Next.js / PWA)
-├── mobile/                 # Aplicación móvil (React Native)
-└── README.md               # Documentación principal del proyecto
+CicloHub/
+├── .devcontainer/            # Entorno de desarrollo común (Node 24, Docker, GitHub CLI)
+├── .githooks/                # Hook de pre-commit (lint:fix)
+├── .github/
+│   ├── ISSUE_TEMPLATE/       # Plantillas de issue: bug, enhancement, library, documentation
+│   ├── workflows/            # ci.yml, release.yml, ai-review.yml
+│   └── PULL_REQUEST_TEMPLATE.md
+├── apps/
+│   ├── pasarela/             # API Gateway HTTP (puerto 3000)
+│   └── estaciones/           # Microservicio de estaciones (Kafka; HTTP de salud en 3001)
+├── libs/
+│   ├── core/                 # Bloques comunes de DDD (@app/core)
+│   └── messaging-contracts/  # Patrones y contratos de mensajes (@app/messaging-contracts)
+├── request/                  # Ficheros .rest para pruebas manuales (REST Client)
+├── scripts/                  # crear-topics.mjs (topics de Kafka)
+├── Dockerfile                # Imagen multietapa de las dos apps (--build-arg APP=…)
+├── docker-compose.dev.yml    # Solo Kafka, para desarrollar con npm
+├── docker-compose.yml        # Entorno completo en contenedores
+└── README.md
 ```
+
+> El frontend web, la app móvil y la documentación de arquitectura se añadirán en iteraciones posteriores.
 
 ---
 
@@ -148,8 +174,6 @@ Para tener más de una réplica haría falta:
 3. Mantener réplicas ≤ particiones al escalar (p. ej. en el Deployment de Kubernetes).
 
 Alternativas descartadas: un grupo de consumidores por réplica (todas reciben todas las respuestas y se acumulan grupos) o sacar la petición-respuesta de Kafka.
-
-*Las instrucciones de arranque de los servicios y la configuración de variables de entorno se añadirán conforme avance la Iteración 1.*
 
 ---
 
