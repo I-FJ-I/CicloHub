@@ -4,14 +4,16 @@
 import { existsSync } from 'node:fs';
 import { Kafka, logLevel } from 'kafkajs';
 import { ESTACIONES_PATTERNS } from '../libs/messaging-contracts/src/estaciones.ts';
+import { ESTACIONES_EVENTOS } from '../libs/messaging-contracts/src/eventos-estaciones.ts';
 
 if (existsSync('.env')) process.loadEnvFile('.env');
 
 const brokers = (process.env.KAFKA_BROKERS ?? 'localhost:9092').split(',');
 
-const topics = Object.values(ESTACIONES_PATTERNS)
-  .flatMap((patron) => [patron, `${patron}.reply`])
-  .map((topic) => ({ topic, numPartitions: 1 }));
+const topics = [
+  ...Object.values(ESTACIONES_PATTERNS).flatMap((patron) => [patron, `${patron}.reply`]),
+  ...Object.values(ESTACIONES_EVENTOS),
+].map((topic) => ({ topic, numPartitions: 1 }));
 
 const admin = new Kafka({
   clientId: 'crear-topics',
