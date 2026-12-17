@@ -42,6 +42,7 @@ describe('Estacion', () => {
     expect(eventos[0]).toMatchObject({
       estacionId: r.value.id.id,
       gestorId: GESTOR,
+      capacidad: r.value.capacidad.valor,
     });
   });
 

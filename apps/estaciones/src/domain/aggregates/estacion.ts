@@ -53,7 +53,11 @@ export class Estacion extends AggregateRoot {
       coordenadas.value,
     );
     estacion.addDomainEvent(
-      new EstacionDadaDeAltaEvent(estacion.id.id, estacion.gestorId.valor),
+      new EstacionDadaDeAltaEvent(
+        estacion.id.id,
+        estacion.gestorId.valor,
+        estacion.capacidad.valor,
+      ),
     );
     return ok(estacion);
   }

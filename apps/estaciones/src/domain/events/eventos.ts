@@ -6,5 +6,6 @@ export class EstacionDadaDeAltaEvent implements DomainEvent {
   constructor(
     readonly estacionId: string,
     readonly gestorId: string,
+    readonly capacidad: number,
   ) {}
 }
