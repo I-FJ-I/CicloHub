@@ -2,15 +2,15 @@ import {
   CODIGO_ESTACION_NO_ENCONTRADA,
   CODIGO_LIMITE_PLAN,
 } from '@app/messaging-contracts';
-import type { AltaEstacionPeticion } from '@app/messaging-contracts';
+import type { DarDeAltaEstacionComando } from '@app/messaging-contracts';
 import { EstacionesService } from '../../application/services/servicio-estaciones';
 import { EstacionMemoryRepository } from '../../infrastructure/persistence/estacion.memory.repository';
 import { EstacionesController } from './estaciones.controller';
 
 const MURCIA = '3f1c2a4b-5d6e-4f70-8a9b-0c1d2e3f4a5b';
 const peticion = (
-  cambios: Partial<AltaEstacionPeticion> = {},
-): AltaEstacionPeticion => ({
+  cambios: Partial<DarDeAltaEstacionComando> = {},
+): DarDeAltaEstacionComando => ({
   gestorId: MURCIA,
   plan: 'BASICO',
   nombre: 'Plaza Circular',

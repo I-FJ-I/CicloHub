@@ -1,6 +1,6 @@
 import type {
   EstadoSalud,
-  AltaEstacionPeticion,
+  DarDeAltaEstacionComando,
   AltaEstacionRespuesta,
   ListarEstacionesConsulta,
   ListarEstacionesRespuesta,
@@ -12,7 +12,9 @@ import type {
 export abstract class EstacionesPort {
   abstract salud(): Promise<EstadoSalud>;
 
-  abstract alta(peticion: AltaEstacionPeticion): Promise<AltaEstacionRespuesta>;
+  abstract alta(
+    peticion: DarDeAltaEstacionComando,
+  ): Promise<AltaEstacionRespuesta>;
 
   abstract listar(
     consulta: ListarEstacionesConsulta,
