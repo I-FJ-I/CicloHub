@@ -18,7 +18,7 @@ export type PlanContrato = (typeof PLANES)[number];
 export const CODIGO_LIMITE_PLAN = 'LIMITE_PLAN_ALCANZADO';
 export const CODIGO_ESTACION_NO_ENCONTRADA = 'ESTACION_NO_ENCONTRADA';
 
-export interface AltaEstacionPeticion {
+export interface DarDeAltaEstacionComando {
   gestorId: string;
   plan: PlanContrato;
   nombre: string;

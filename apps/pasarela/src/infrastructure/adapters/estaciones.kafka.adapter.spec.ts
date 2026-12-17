@@ -2,7 +2,7 @@ import type { ClientKafkaProxy } from '@nestjs/microservices';
 import { of, NEVER } from 'rxjs';
 import { ESTACIONES_PATTERNS } from '@app/messaging-contracts';
 import { EstacionesKafkaAdapter } from './estaciones.kafka.adapter';
-import type { AltaEstacionPeticion } from '@app/messaging-contracts';
+import type { DarDeAltaEstacionComando } from '@app/messaging-contracts';
 
 const GESTOR = '3f1c2a4b-5d6e-4f70-8a9b-0c1d2e3f4a5b';
 
@@ -39,7 +39,7 @@ describe('EstacionesKafkaAdapter', () => {
   });
 
   describe('alta', () => {
-    const peticion: AltaEstacionPeticion = {
+    const peticion: DarDeAltaEstacionComando = {
       gestorId: GESTOR,
       plan: 'BASICO',
       nombre: 'Plaza Circular',

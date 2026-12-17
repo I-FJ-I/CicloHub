@@ -4,7 +4,7 @@ import type { DomainError } from '@app/core';
 import { ESTACIONES_PATTERNS } from '@app/messaging-contracts';
 import type {
   EstadoSalud,
-  AltaEstacionPeticion,
+  DarDeAltaEstacionComando,
   AltaEstacionRespuesta,
   EstacionContrato,
   ErrorContrato,
@@ -43,7 +43,7 @@ export class EstacionesController {
 
   @MessagePattern(ESTACIONES_PATTERNS.ALTA)
   async alta(
-    @Payload() peticion: AltaEstacionPeticion,
+    @Payload() peticion: DarDeAltaEstacionComando,
   ): Promise<AltaEstacionRespuesta> {
     const resultado = await this.servicioEstaciones.altaEstacion(peticion);
 

@@ -1,0 +1,1 @@
+export const EVENTOS_CLIENT = 'EVENTOS_CLIENT';

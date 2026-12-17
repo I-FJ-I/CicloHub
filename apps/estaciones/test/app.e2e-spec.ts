@@ -3,6 +3,7 @@ import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import type { App } from 'supertest/types';
 import { EstacionesModule } from '../src/estaciones.module';
+import { BusEventosPort } from '../src/domain/ports/bus-eventos.port';
 
 describe('Estaciones (e2e)', () => {
   let app: INestApplication<App>;
@@ -10,7 +11,10 @@ describe('Estaciones (e2e)', () => {
   beforeAll(async () => {
     const moduleRef = await Test.createTestingModule({
       imports: [EstacionesModule],
-    }).compile();
+    })
+      .overrideProvider(BusEventosPort)
+      .useValue({ publish: jest.fn() })
+      .compile();
     app = moduleRef.createNestApplication();
     await app.init();
   });

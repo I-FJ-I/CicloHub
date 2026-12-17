@@ -9,6 +9,7 @@ import { GestorId } from '../../domain/value-objects/gestor-id';
 import { EstacionMemoryRepository } from '../../infrastructure/persistence/estacion.memory.repository';
 import { EstacionesService } from './servicio-estaciones';
 import { AltaEstacionCmd } from '../../domain/ports/servicio-estaciones.port';
+import { BusEventosPort } from '../../domain/ports/bus-eventos.port';
 
 const MURCIA = '3f1c2a4b-5d6e-4f70-8a9b-0c1d2e3f4a5b';
 const CARTAGENA = '7a8b9c0d-1e2f-4a3b-9c4d-5e6f7a8b9c0d';
@@ -18,6 +19,15 @@ const gestorMurcia = (): GestorId => {
   if (!r.ok) throw new Error('gestor de prueba inválido');
   return r.value;
 };
+
+class BusEventosFalso extends BusEventosPort {
+  publicados: { nombre: string; payload: object }[] = [];
+
+  publish(nombre: string, payload: object): Promise<void> {
+    this.publicados.push({ nombre, payload });
+    return Promise.resolve();
+  }
+}
 
 const cmd = (cambios: Partial<AltaEstacionCmd> = {}): AltaEstacionCmd => ({
   gestorId: MURCIA,
@@ -31,11 +41,13 @@ const cmd = (cambios: Partial<AltaEstacionCmd> = {}): AltaEstacionCmd => ({
 
 describe('EstacionesService.altaEstacion', () => {
   let repositorio: EstacionMemoryRepository;
+  let busEventos: BusEventosFalso;
   let servicio: EstacionesService;
 
   beforeEach(() => {
     repositorio = new EstacionMemoryRepository();
-    servicio = new EstacionesService(repositorio);
+    busEventos = new BusEventosFalso();
+    servicio = new EstacionesService(repositorio, busEventos);
   });
 
   const darDeAlta = async (
@@ -96,6 +108,46 @@ describe('EstacionesService.altaEstacion', () => {
     expect(!r.ok && r.error).toBeInstanceOf(LatitudInvalidaError);
     expect(contar).not.toHaveBeenCalled();
   });
+
+  it('alta correcta: publica un estaciones.estacion.creada con sus datos', async () => {
+    const r = await servicio.altaEstacion(cmd());
+    if (!r.ok) throw new Error('alta fallida');
+
+    expect(busEventos.publicados).toHaveLength(1);
+    const [publicado] = busEventos.publicados;
+    expect(publicado.nombre).toBe('estaciones.estacion.creada');
+    expect(publicado.payload).toMatchObject({
+      estacionId: r.value.id.id,
+      gestorId: MURCIA,
+      capacidad: 20,
+    });
+  });
+
+  it('límite del plan alcanzado: no publica', async () => {
+    await darDeAlta(10);
+    busEventos.publicados = [];
+
+    await servicio.altaEstacion(cmd());
+
+    expect(busEventos.publicados).toHaveLength(0);
+  });
+
+  it('datos inválidos: no publica', async () => {
+    await servicio.altaEstacion(cmd({ lat: 100 }));
+
+    expect(busEventos.publicados).toHaveLength(0);
+  });
+
+  it('si el bus falla, el alta sigue siendo correcta', async () => {
+    jest
+      .spyOn(busEventos, 'publish')
+      .mockRejectedValue(new Error('kafka caído'));
+
+    const r = await servicio.altaEstacion(cmd());
+
+    expect(r.ok).toBe(true);
+    expect(await repositorio.contarPorGestor(gestorMurcia())).toBe(1);
+  });
 });
 
 describe('EstacionesService · consultas', () => {
@@ -103,7 +155,10 @@ describe('EstacionesService · consultas', () => {
   let servicio: EstacionesService;
 
   beforeEach(() => {
-    servicio = new EstacionesService(new EstacionMemoryRepository());
+    servicio = new EstacionesService(
+      new EstacionMemoryRepository(),
+      new BusEventosFalso(),
+    );
   });
 
   const altaDe = async (gestorId: string, nombre: string) => {

@@ -1,11 +1,11 @@
 import { IsIn, IsInt, IsNotEmpty, IsNumber, IsString } from 'class-validator';
 import { PLANES } from '@app/messaging-contracts';
 import type {
-  AltaEstacionPeticion,
+  DarDeAltaEstacionComando,
   PlanContrato,
 } from '@app/messaging-contracts';
 
-export class AltaEstacionDto implements AltaEstacionPeticion {
+export class AltaEstacionDto implements DarDeAltaEstacionComando {
   @IsString()
   @IsNotEmpty()
   gestorId!: string;

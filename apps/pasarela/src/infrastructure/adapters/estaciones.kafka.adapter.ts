@@ -4,7 +4,7 @@ import { lastValueFrom, timeout } from 'rxjs';
 import { ESTACIONES_PATTERNS } from '@app/messaging-contracts';
 import type {
   EstadoSalud,
-  AltaEstacionPeticion,
+  DarDeAltaEstacionComando,
   AltaEstacionRespuesta,
   ListarEstacionesConsulta,
   ListarEstacionesRespuesta,
@@ -40,7 +40,7 @@ export class EstacionesKafkaAdapter
     return this.enviar<EstadoSalud>(ESTACIONES_PATTERNS.HEALTH, {});
   }
 
-  alta(peticion: AltaEstacionPeticion): Promise<AltaEstacionRespuesta> {
+  alta(peticion: DarDeAltaEstacionComando): Promise<AltaEstacionRespuesta> {
     return this.enviar<AltaEstacionRespuesta>(
       ESTACIONES_PATTERNS.ALTA,
       peticion,
