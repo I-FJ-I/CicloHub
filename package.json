@@ -6,11 +6,12 @@
   "private": true,
   "license": "UNLICENSED",
   "scripts": {
-    "build": "nest build pasarela && nest build estaciones",
+    "build": "nest build pasarela && nest build estaciones && nest build proyectores",
     "format": "prettier --write \"apps/**/*.ts\" \"libs/**/*.ts\"",
     "start": "nest start pasarela",
     "start:pasarela": "nest start pasarela --watch",
     "start:estaciones": "nest start estaciones --watch",
+    "start:proyectores": "nest start proyectores --watch",
     "start:dev": "nest start pasarela --watch",
     "start:debug": "nest start pasarela --debug --watch",
     "start:prod": "node dist/apps/pasarela/main",
