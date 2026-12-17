@@ -46,6 +46,22 @@ services:
       kafka:
         condition: service_healthy
 
+  proyectores:
+    build:
+      context: .
+      args:
+        APP: proyectores
+    image: ciclohub-proyectores:local
+    environment:
+      PORT: 3002
+      KAFKA_BROKERS: kafka:9092
+      REDIS_URL: redis://redis:6379
+    depends_on:
+      crear-topics:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+
   estaciones:
     build:
       context: .
