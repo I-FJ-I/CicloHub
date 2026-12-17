@@ -27,6 +27,14 @@ services:
       timeout: 10s
       retries: 10
 
+  redis:
+    image: redis:8-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
   crear-topics:
     build:
       context: .
