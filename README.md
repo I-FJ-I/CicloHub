@@ -140,6 +140,27 @@ curl localhost:3000/estaciones/health   # pasarela → Kafka → estaciones
 
 Pruebas manuales de los endpoints en `request/` (extensión REST Client).
 
+### Variables de entorno
+
+Se leen de `.env` si existe (copia de [`.env.example`](.env.example)):
+
+| Variable | Por defecto | Para qué |
+| --- | --- | --- |
+| `KAFKA_BROKERS` | `localhost:9092` | Brokers de Kafka separados por comas. En Docker Compose es `kafka:9092`. |
+| `PORT` | `3000` (pasarela) | Puerto HTTP de la pasarela. |
+
+### Scripts útiles
+
+| Script | Qué hace |
+| --- | --- |
+| `npm run lint` / `lint:fix` | ESLint + Prettier (el segundo corrige). |
+| `npm run typecheck` | Comprobación de tipos con `tsc --noEmit`. |
+| `npm test` / `test:cov` | Tests unitarios con Jest (con cobertura). |
+| `npm run test:e2e` | Tests e2e de `pasarela` y `estaciones`. |
+| `npm run build` | Compila las dos apps en `dist/`. |
+| `npm run infra:up` / `infra:down` | Levanta o para el Kafka de desarrollo y crea los topics. |
+| `npm run sonar` | Análisis con un SonarQube local en `localhost:9000` (necesita `SONAR_TOKEN`). |
+
 ### Levantar todo con Docker
 
 Hay dos ficheros de Compose:
@@ -174,6 +195,50 @@ Para tener más de una réplica haría falta:
 3. Mantener réplicas ≤ particiones al escalar (p. ej. en el Deployment de Kubernetes).
 
 Alternativas descartadas: un grupo de consumidores por réplica (todas reciben todas las respuestas y se acumulan grupos) o sacar la petición-respuesta de Kafka.
+
+### Endpoints disponibles (pasarela, `localhost:3000`)
+
+| Método y ruta | Qué hace |
+| --- | --- |
+| `GET /health` | Salud de la pasarela. |
+| `GET /estaciones/health` | Salud de `estaciones` a través de Kafka. |
+| `POST /estaciones` | Alta de una estación (valida el límite del plan del gestor). |
+| `GET /estaciones?gestorId=<uuid>` | Listado de las estaciones de un gestor. |
+| `GET /estaciones/:id?gestorId=<uuid>` | Detalle de una estación. |
+
+Ejemplos listos para ejecutar en [`request/estaciones.rest`](request/estaciones.rest) y [`request/salud.rest`](request/salud.rest).
+
+> **Persistencia en memoria:** los datos se pierden al reiniciar `estaciones`. El `gestorId` va en la petición hasta que la pasarela valide el JWT.
+
+---
+
+## Integración y Entrega Continua
+
+**`ci.yml`** se ejecuta en cada PR y en cada push a `main`:
+
+```text
+lint (ESLint + tipos) → test-unit (unitarios + e2e, informe JUnit) → quality (SonarQube Cloud, informativo)
+                                                                   → build → smoke (entorno completo con Docker Compose)
+```
+
+`main` está protegida: hace falta PR, la aprobación de un Code Owner y los checks `lint`, `test-unit` y `build` en verde.
+
+**`release.yml`** pasa los tests y publica las imágenes en GitHub Container Registry en cada push a `main` (etiquetas `sha-<commit>` y `latest`) y al subir una etiqueta semántica (`X.Y.Z`, `X.Y` y `X`):
+
+```bash
+git switch main && git pull
+git tag v0.2.0
+git push origin v0.2.0
+```
+
+Vuelve a pasar los tests y publica en GitHub Container Registry:
+
+* `ghcr.io/i-fj-i/ciclohub-pasarela:<versión>`
+* `ghcr.io/i-fj-i/ciclohub-estaciones:<versión>`
+
+La Release de GitHub se crea a mano desde la etiqueta (*Releases › Draft a new release*).
+
+**`ai-review.yml`** añade una revisión automática del PR con IA.
 
 ---
 
