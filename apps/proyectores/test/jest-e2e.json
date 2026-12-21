@@ -8,6 +8,7 @@
   },
   "moduleNameMapper": {
     "^@app/core(|/.*)$": "<rootDir>/../../../libs/core/src/$1",
-    "^@app/messaging-contracts(|/.*)$": "<rootDir>/../../../libs/messaging-contracts/src/$1"
+    "^@app/messaging-contracts(|/.*)$": "<rootDir>/../../../libs/messaging-contracts/src/$1",
+    "^@app/redis(|/.*)$": "<rootDir>/../../../libs/redis/src/$1"
   }
 }

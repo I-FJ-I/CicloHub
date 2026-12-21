@@ -2,7 +2,7 @@ import { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import type { App } from 'supertest/types';
-import { REDIS } from '../src/infrastructure/config/redis.provider';
+import { REDIS } from '@app/redis';
 import { ProyectoresModule } from '../src/proyectores.module';
 
 describe('Proyectores (e2e)', () => {

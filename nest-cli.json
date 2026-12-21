@@ -49,7 +49,18 @@
       "root": "apps/proyectores",
       "entryFile": "main",
       "sourceRoot": "apps/proyectores/src",
-      "compilerOptions": { "tsConfigPath": "apps/proyectores/tsconfig.app.json" }
+      "compilerOptions": {
+        "tsConfigPath": "apps/proyectores/tsconfig.app.json"
+      }
+    },
+    "redis": {
+      "type": "library",
+      "root": "libs/redis",
+      "entryFile": "index",
+      "sourceRoot": "libs/redis/src",
+      "compilerOptions": {
+        "tsConfigPath": "libs/redis/tsconfig.lib.json"
+      }
     }
   },
   "monorepo": true,

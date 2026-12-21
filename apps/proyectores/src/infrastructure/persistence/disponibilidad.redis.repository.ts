@@ -3,7 +3,7 @@ import {
   DisponibilidadInicial,
   DisponibilidadRepository,
 } from '../../domain/ports/disponibilidad.repository';
-import { type ClienteRedis, REDIS } from '../config/redis.provider';
+import { type ClienteRedis, REDIS } from '@app/redis';
 
 // Clave de la arquitectura de datos (prefijo t:{gestor} = aislamiento por gestor)
 export const claveDisponibilidad = (gestorId: string, estacionId: string) =>
