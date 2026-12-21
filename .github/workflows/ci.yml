@@ -168,6 +168,18 @@ jobs:
             sleep 2
           done
           exit 1
+      - name: La disponibilidad se consulta por HTTP (consistencia eventual)
+        # alta → evento → proyector → Redis ← estaciones ← pasarela
+        run: |
+          id=$(jq -r .id alta.json)
+          url="http://localhost:3000/estaciones/${id}/disponibilidad?gestorId=3f1c2b9e-1a2b-4c3d-8e9f-0a1b2c3d4e5f"
+          for intento in $(seq 1 10); do
+            libres=$(curl -fsS "$url" | jq -r .libres) || libres=""
+            [ "$libres" = "20" ] && exit 0
+            echo "Intento $intento: aún no está (${libres:-404}); reintento en 2 s"
+            sleep 2
+          done
+          exit 1
       - name: Logs de los contenedores (solo si algo falla)
         if: failure()
         run: docker compose logs
