@@ -157,7 +157,7 @@ jobs:
             -d '{"gestorId":"3f1c2b9e-1a2b-4c3d-8e9f-0a1b2c3d4e5f","plan":"BASICO","nombre":"Plaza Circular","capacidad":20,"lat":37.99,"lon":-1.13}')
           echo "HTTP $codigo"
           test "$codigo" = "201"
-      - name: El evento de alta de estación registra la disponibilidad de la misma en Redis (consistencia eventual)
+      - name: Comprobación de disponibilidad en Redis (consistencia eventual)
         run: |
           id=$(jq -r .id alta.json)
           clave="t:3f1c2b9e-1a2b-4c3d-8e9f-0a1b2c3d4e5f:est:${id}:disp"
