@@ -17,9 +17,7 @@ describe('DisponibilidadRedisRepository (integración)', () => {
   const datos = { gestorId: MURCIA, estacionId: ESTACION, capacidad: 20 };
 
   beforeAll(async () => {
-    redis = await crearClienteRedis(
-      process.env.REDIS_URL ?? 'redis://localhost:6379/15',
-    );
+    redis = await crearClienteRedis('redis://localhost:6379/15');
     repo = new DisponibilidadRedisRepository(redis);
   });
 
