@@ -104,3 +104,13 @@ GET {{pasarela}}/estaciones?gestorId=murcia
 
 ### 13. id que no es un UUID (400)
 GET {{pasarela}}/estaciones/abc?gestorId={{murcia}}
+
+### 14. Disponibilidad de la estación creada en la petición 1 (200: bicis 0, libres = capacidad)
+# Si la pides justo tras el alta puede dar 404 DISPONIBILIDAD_NO_CALCULADA: repite en un segundo
+GET {{pasarela}}/estaciones/{{alta.response.body.id}}/disponibilidad?gestorId={{murcia}}
+
+### 15. Disponibilidad pedida por otro gestor (404)
+GET {{pasarela}}/estaciones/{{alta.response.body.id}}/disponibilidad?gestorId={{cartagena}}
+
+### 16. Disponibilidad de una estación que no existe (404)
+GET {{pasarela}}/estaciones/9b2e4c6a-1d3f-4a5b-8c7d-6e5f4a3b2c1d/disponibilidad?gestorId={{murcia}}

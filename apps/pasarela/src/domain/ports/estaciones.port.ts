@@ -6,6 +6,8 @@ import type {
   ListarEstacionesRespuesta,
   ObtenerEstacionConsulta,
   ObtenerEstacionRespuesta,
+  ObtenerDisponibilidadConsulta,
+  ObtenerDisponibilidadRespuesta,
 } from '@app/messaging-contracts';
 
 // Operaciones que la pasarela necesita del microservicio estaciones.
@@ -23,4 +25,8 @@ export abstract class EstacionesPort {
   abstract obtener(
     consulta: ObtenerEstacionConsulta,
   ): Promise<ObtenerEstacionRespuesta>;
+
+  abstract disponibilidad(
+    consulta: ObtenerDisponibilidadConsulta,
+  ): Promise<ObtenerDisponibilidadRespuesta>;
 }

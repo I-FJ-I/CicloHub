@@ -16,6 +16,8 @@ import {
   type EstacionContrato,
   type EstacionCreada,
   type ErrorContrato,
+  type DisponibilidadContrato,
+  CODIGO_DISPONIBILIDAD_NO_CALCULADA,
   CODIGO_ESTACION_NO_ENCONTRADA,
   CODIGO_LIMITE_PLAN,
 } from '@app/messaging-contracts';
@@ -33,7 +35,10 @@ const pedir = <T>(respuesta: Promise<T>): Promise<T> =>
 // Traducción de los códigos de error de estaciones a HTTP
 const aExcepcionHttp = ({ codigo, mensaje }: ErrorContrato): HttpException => {
   if (codigo === CODIGO_LIMITE_PLAN) return new ConflictException(mensaje);
-  if (codigo === CODIGO_ESTACION_NO_ENCONTRADA) {
+  if (
+    codigo === CODIGO_ESTACION_NO_ENCONTRADA ||
+    codigo === CODIGO_DISPONIBILIDAD_NO_CALCULADA
+  ) {
     return new NotFoundException(mensaje);
   }
   return new BadRequestException(mensaje);
@@ -68,6 +73,21 @@ export class EstacionesController {
     );
     if (!respuesta.ok) throw aExcepcionHttp(respuesta.error);
     return respuesta.estacion;
+  }
+
+  @Get(':id/disponibilidad')
+  async disponibilidad(
+    @Param() params: EstacionIdParamDto,
+    @Query() query: GestorQueryDto,
+  ): Promise<DisponibilidadContrato> {
+    const respuesta = await pedir(
+      this.estaciones.disponibilidad({
+        gestorId: query.gestorId,
+        id: params.id,
+      }),
+    );
+    if (!respuesta.ok) throw aExcepcionHttp(respuesta.error);
+    return respuesta.disponibilidad;
   }
 
   @Post()
