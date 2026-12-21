@@ -18,6 +18,7 @@ async function bootstrap() {
       consumer: { groupId: ESTACIONES_GRUPO },
     },
   });
+  app.enableShutdownHooks();
   await app.startAllMicroservices();
   await app.listen(process.env.PORT ?? 3001);
 }
