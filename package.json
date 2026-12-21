@@ -6,11 +6,12 @@
   "private": true,
   "license": "UNLICENSED",
   "scripts": {
-    "build": "nest build pasarela && nest build estaciones",
+    "build": "nest build pasarela && nest build estaciones && nest build proyectores",
     "format": "prettier --write \"apps/**/*.ts\" \"libs/**/*.ts\"",
     "start": "nest start pasarela",
     "start:pasarela": "nest start pasarela --watch",
     "start:estaciones": "nest start estaciones --watch",
+    "start:proyectores": "nest start proyectores --watch",
     "start:dev": "nest start pasarela --watch",
     "start:debug": "nest start pasarela --debug --watch",
     "start:prod": "node dist/apps/pasarela/main",
@@ -20,8 +21,10 @@
     "test:watch": "jest --watch",
     "test:cov": "jest --coverage",
     "test:debug": "node --inspect-brk -r tsconfig-paths/register -r ts-node/register node_modules/.bin/jest --runInBand",
-    "test:e2e": "jest --config ./apps/pasarela/test/jest-e2e.json && jest --config ./apps/estaciones/test/jest-e2e.json",
-    "infra:up": "docker compose -f docker-compose.dev.yml up -d --wait && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --disable-warning=TimeoutNegativeWarning scripts/crear-topics.mjs",    "infra:down": "docker compose -f docker-compose.dev.yml down",
+    "test:e2e": "jest --config ./apps/pasarela/test/jest-e2e.json && jest --config ./apps/estaciones/test/jest-e2e.json && jest --config ./apps/proyectores/test/jest-e2e.json",
+    "test:integration": "jest --config ./test/jest-integration.json --runInBand",
+    "infra:up": "docker compose -f docker-compose.dev.yml up -d --wait && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --disable-warning=TimeoutNegativeWarning scripts/crear-topics.mjs",
+    "infra:down": "docker compose -f docker-compose.dev.yml down",
     "sonar": "docker run --rm --network host -e SONAR_HOST_URL=http://localhost:9000 -e SONAR_TOKEN -v \"$PWD:/usr/src\" sonarsource/sonar-scanner-cli",
     "typecheck": "tsc --noEmit"
   },
@@ -36,6 +39,7 @@
     "class-transformer": "^0.5.1",
     "class-validator": "^0.15.1",
     "kafkajs": "^2.2.4",
+    "redis": "^6.4.0",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.1",
     "shallow-equal-object": "^1.1.1"
@@ -77,10 +81,11 @@
     "transform": {
       "^.+\\.(t|j)s$": "ts-jest"
     },
-    "collectCoverageFrom": [
+        "collectCoverageFrom": [
       "apps/*/src/**/*.ts",
       "libs/*/src/**/*.ts",
       "!**/*.spec.ts",
+      "!**/*.int-spec.ts",
       "!**/main.ts",
       "!**/*.module.ts",
       "!**/index.ts"

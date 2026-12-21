@@ -43,6 +43,13 @@
       "compilerOptions": {
         "tsConfigPath": "apps/pasarela/tsconfig.app.json"
       }
+    },
+    "proyectores": {
+      "type": "application",
+      "root": "apps/proyectores",
+      "entryFile": "main",
+      "sourceRoot": "apps/proyectores/src",
+      "compilerOptions": { "tsConfigPath": "apps/proyectores/tsconfig.app.json" }
     }
   },
   "monorepo": true,
