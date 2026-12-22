@@ -41,7 +41,16 @@
       "entryFile": "main",
       "sourceRoot": "apps/pasarela/src",
       "compilerOptions": {
-        "tsConfigPath": "apps/pasarela/tsconfig.app.json"
+        "tsConfigPath": "apps/pasarela/tsconfig.app.json",
+        "plugins": [
+          {
+            "name": "@nestjs/swagger",
+            "options": {
+              "classValidatorShim": true,
+              "introspectComments": true
+            }
+          }
+        ]
       }
     },
     "proyectores": {
