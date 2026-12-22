@@ -81,7 +81,7 @@
     "transform": {
       "^.+\\.(t|j)s$": "ts-jest"
     },
-        "collectCoverageFrom": [
+    "collectCoverageFrom": [
       "apps/*/src/**/*.ts",
       "libs/*/src/**/*.ts",
       "!**/*.spec.ts",
@@ -98,7 +98,8 @@
     ],
     "moduleNameMapper": {
       "^@app/core(|/.*)$": "<rootDir>/libs/core/src/$1",
-      "^@app/messaging-contracts(|/.*)$": "<rootDir>/libs/messaging-contracts/src/$1"
+      "^@app/messaging-contracts(|/.*)$": "<rootDir>/libs/messaging-contracts/src/$1",
+      "^@app/redis(|/.*)$": "<rootDir>/libs/redis/src/$1"
     }
   }
 }

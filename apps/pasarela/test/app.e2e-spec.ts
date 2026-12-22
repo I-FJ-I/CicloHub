@@ -5,6 +5,7 @@ import type { App } from 'supertest/types';
 import { PasarelaModule } from '../src/pasarela.module';
 import { EstacionesPort } from '../src/domain/ports/estaciones.port';
 import {
+  CODIGO_DISPONIBILIDAD_NO_CALCULADA,
   CODIGO_ESTACION_NO_ENCONTRADA,
   CODIGO_LIMITE_PLAN,
 } from '@app/messaging-contracts';
@@ -19,6 +20,7 @@ describe('Pasarela (e2e)', () => {
     alta: jest.fn(),
     listar: jest.fn(),
     obtener: jest.fn(),
+    disponibilidad: jest.fn(),
   };
 
   beforeEach(() => jest.resetAllMocks());
@@ -120,6 +122,7 @@ describe('Pasarela (e2e)', () => {
   describe('consultas', () => {
     const ESTACION = '9b2e4c6a-1d3f-4a5b-8c7d-6e5f4a3b2c1d';
     const estacion = { id: ESTACION, ...cuerpo };
+    const rutaRedis = `/estaciones/${ESTACION}/disponibilidad?gestorId=${GESTOR}`;
 
     it('GET /estaciones/health sigue siendo la salud (no un id)', async () => {
       puerto.salud.mockResolvedValue({ status: 'UP', servicio: 'estaciones' });
@@ -189,6 +192,37 @@ describe('Pasarela (e2e)', () => {
       await request(app.getHttpServer())
         .get(`/estaciones/${ESTACION}?gestorId=${GESTOR}`)
         .expect(503);
+    });
+
+    it('GET /estaciones/:id/disponibilidad → 200 con bicis, libres y estado', async () => {
+      const disponibilidad = { bicis: 0, libres: 20, estado: 'ABIERTA' };
+      puerto.disponibilidad.mockResolvedValue({ ok: true, disponibilidad });
+      await request(app.getHttpServer())
+        .get(rutaRedis)
+        .expect(200)
+        .expect(disponibilidad);
+      expect(puerto.disponibilidad).toHaveBeenCalledWith({
+        gestorId: GESTOR,
+        id: ESTACION,
+      });
+    });
+
+    it('aún no calculada → 404', async () => {
+      puerto.disponibilidad.mockResolvedValue({
+        ok: false,
+        error: {
+          codigo: CODIGO_DISPONIBILIDAD_NO_CALCULADA,
+          mensaje: 'aún no calculada',
+        },
+      });
+      await request(app.getHttpServer()).get(rutaRedis).expect(404);
+    });
+
+    it('id que no es un UUID → 400 sin llamar a estaciones', async () => {
+      await request(app.getHttpServer())
+        .get(`/estaciones/no-uuid/disponibilidad?gestorId=${GESTOR}`)
+        .expect(400);
+      expect(puerto.disponibilidad).not.toHaveBeenCalled();
     });
   });
 });

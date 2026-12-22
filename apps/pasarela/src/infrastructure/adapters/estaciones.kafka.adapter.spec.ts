@@ -102,5 +102,25 @@ describe('EstacionesKafkaAdapter', () => {
       await expect(adapter.obtener(consulta)).resolves.toEqual(respuesta);
       expect(send).toHaveBeenCalledWith(ESTACIONES_PATTERNS.OBTENER, consulta);
     });
+
+    it('disponibilidad envía el patrón de disponibilidad con gestor e id', async () => {
+      const consulta = { gestorId: GESTOR, id: ESTACION };
+      const respuesta = {
+        ok: true,
+        disponibilidad: { bicis: 0, libres: 20, estado: 'ABIERTA' },
+      };
+      const send = jest.fn().mockReturnValue(of(respuesta));
+      const adapter = new EstacionesKafkaAdapter({
+        send,
+      } as unknown as ClientKafkaProxy);
+
+      await expect(adapter.disponibilidad(consulta)).resolves.toEqual(
+        respuesta,
+      );
+      expect(send).toHaveBeenCalledWith(
+        ESTACIONES_PATTERNS.DISPONIBILIDAD,
+        consulta,
+      );
+    });
   });
 });

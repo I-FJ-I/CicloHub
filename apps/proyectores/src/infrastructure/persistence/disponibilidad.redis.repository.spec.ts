@@ -1,4 +1,4 @@
-import type { ClienteRedis } from '../config/redis.provider';
+import { ClienteRedis } from '@app/redis';
 import {
   claveDisponibilidad,
   DisponibilidadRedisRepository,

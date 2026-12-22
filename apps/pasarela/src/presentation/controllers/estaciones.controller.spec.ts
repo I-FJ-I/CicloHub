@@ -5,6 +5,7 @@ import {
   ServiceUnavailableException,
 } from '@nestjs/common';
 import {
+  CODIGO_DISPONIBILIDAD_NO_CALCULADA,
   CODIGO_ESTACION_NO_ENCONTRADA,
   CODIGO_LIMITE_PLAN,
 } from '@app/messaging-contracts';
@@ -22,12 +23,14 @@ describe('EstacionesController (pasarela)', () => {
     alta?: jest.Mock;
     listar?: jest.Mock;
     obtener?: jest.Mock;
+    disponibilidad?: jest.Mock;
   }) =>
     new EstacionesController({
       salud: puerto.salud ?? jest.fn(),
       alta: puerto.alta ?? jest.fn(),
       listar: puerto.listar ?? jest.fn(),
       obtener: puerto.obtener ?? jest.fn(),
+      disponibilidad: puerto.disponibilidad ?? jest.fn(),
     });
 
   describe('GET /estaciones/health', () => {
@@ -158,6 +161,46 @@ describe('EstacionesController (pasarela)', () => {
       const obtener = jest.fn().mockRejectedValue(new Error('timeout'));
       await expect(
         crear({ obtener }).obtener(params, query),
+      ).rejects.toBeInstanceOf(ServiceUnavailableException);
+    });
+  });
+
+  describe('GET /estaciones/:id/disponibilidad', () => {
+    const params = Object.assign(new EstacionIdParamDto(), { id: ESTACION });
+    const query = Object.assign(new GestorQueryDto(), { gestorId: GESTOR });
+
+    it('devuelve la disponibilidad y pasa gestor e id al puerto', async () => {
+      const disp = { bicis: 0, libres: 20, estado: 'ABIERTA' };
+      const disponibilidad = jest
+        .fn()
+        .mockResolvedValue({ ok: true, disponibilidad: disp });
+
+      await expect(
+        crear({ disponibilidad }).disponibilidad(params, query),
+      ).resolves.toEqual(disp);
+      expect(disponibilidad).toHaveBeenCalledWith({
+        gestorId: GESTOR,
+        id: ESTACION,
+      });
+    });
+
+    it.each([
+      CODIGO_ESTACION_NO_ENCONTRADA,
+      CODIGO_DISPONIBILIDAD_NO_CALCULADA,
+    ])('%s → 404', async (codigo) => {
+      const disponibilidad = jest.fn().mockResolvedValue({
+        ok: false,
+        error: { codigo, mensaje: 'no disponible' },
+      });
+      await expect(
+        crear({ disponibilidad }).disponibilidad(params, query),
+      ).rejects.toBeInstanceOf(NotFoundException);
+    });
+
+    it('estaciones no responde → 503', async () => {
+      const disponibilidad = jest.fn().mockRejectedValue(new Error('timeout'));
+      await expect(
+        crear({ disponibilidad }).disponibilidad(params, query),
       ).rejects.toBeInstanceOf(ServiceUnavailableException);
     });
   });

@@ -10,6 +10,7 @@ export const ESTACIONES_PATTERNS = {
   ALTA: 'estaciones.alta',
   LISTAR: 'estaciones.listar',
   OBTENER: 'estaciones.obtener',
+  DISPONIBILIDAD: 'estaciones.disponibilidad',
 } as const;
 
 export const PLANES = ['BASICO', 'PREMIUM'] as const;
@@ -17,6 +18,7 @@ export type PlanContrato = (typeof PLANES)[number];
 
 export const CODIGO_LIMITE_PLAN = 'LIMITE_PLAN_ALCANZADO';
 export const CODIGO_ESTACION_NO_ENCONTRADA = 'ESTACION_NO_ENCONTRADA';
+export const CODIGO_DISPONIBILIDAD_NO_CALCULADA = 'DISPONIBILIDAD_NO_CALCULADA';
 
 export interface DarDeAltaEstacionComando {
   gestorId: string;
@@ -65,6 +67,19 @@ export interface ObtenerEstacionConsulta {
 
 export type ObtenerEstacionRespuesta =
   | { ok: true; estacion: EstacionContrato }
+  | { ok: false; error: ErrorContrato };
+
+// Disponibilidad de una estación (modelo de lectura en Redis, CQRS)
+export type ObtenerDisponibilidadConsulta = ObtenerEstacionConsulta;
+
+export interface DisponibilidadContrato {
+  bicis: number;
+  libres: number;
+  estado: string;
+}
+
+export type ObtenerDisponibilidadRespuesta =
+  | { ok: true; disponibilidad: DisponibilidadContrato }
   | { ok: false; error: ErrorContrato };
 
 export interface EstadoSalud {

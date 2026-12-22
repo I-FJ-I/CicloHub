@@ -10,6 +10,8 @@ import type {
   ListarEstacionesRespuesta,
   ObtenerEstacionConsulta,
   ObtenerEstacionRespuesta,
+  ObtenerDisponibilidadConsulta,
+  ObtenerDisponibilidadRespuesta,
 } from '@app/messaging-contracts';
 import { ESTACIONES_CLIENT } from '../config/tokens';
 import { EstacionesPort } from '../../domain/ports/estaciones.port';
@@ -61,6 +63,15 @@ export class EstacionesKafkaAdapter
   ): Promise<ObtenerEstacionRespuesta> {
     return this.enviar<ObtenerEstacionRespuesta>(
       ESTACIONES_PATTERNS.OBTENER,
+      consulta,
+    );
+  }
+
+  disponibilidad(
+    consulta: ObtenerDisponibilidadConsulta,
+  ): Promise<ObtenerDisponibilidadRespuesta> {
+    return this.enviar<ObtenerDisponibilidadRespuesta>(
+      ESTACIONES_PATTERNS.DISPONIBILIDAD,
       consulta,
     );
   }

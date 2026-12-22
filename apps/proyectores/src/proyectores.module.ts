@@ -1,11 +1,7 @@
 import { Inject, Module, OnApplicationShutdown } from '@nestjs/common';
 import { ProyectorDisponibilidad } from './application/services/proyector-disponibilidad';
 import { DisponibilidadRepository } from './domain/ports/disponibilidad.repository';
-import {
-  type ClienteRedis,
-  REDIS,
-  redisProvider,
-} from './infrastructure/config/redis.provider';
+import { type ClienteRedis, REDIS, redisProvider } from '@app/redis';
 import { DisponibilidadRedisRepository } from './infrastructure/persistence/disponibilidad.redis.repository';
 import { EventosEstacionesController } from './presentation/controllers/eventos-estaciones.controller';
 import { HealthController } from './presentation/controllers/health.controller';

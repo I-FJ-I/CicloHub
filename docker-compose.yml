@@ -71,9 +71,12 @@ services:
     environment:
       PORT: 3001
       KAFKA_BROKERS: kafka:9092
+      REDIS_URL: redis://redis:6379
     depends_on:
       crear-topics:
         condition: service_completed_successfully
+      redis:
+        condition: service_healthy
 
   # Una sola réplica: los *.reply tienen 1 partición.
   pasarela:

@@ -79,6 +79,17 @@ export class LimitePlanAlcanzadoError implements DomainError {
   }
 }
 
+// La estación existe, pero su disponibilidad aún no está en Redis
+// (consistencia eventual: el proyector todavía no ha procesado el evento)
+export class DisponibilidadNoCalculadaError implements DomainError {
+  readonly codigo = 'DISPONIBILIDAD_NO_CALCULADA';
+  readonly mensaje: string;
+
+  constructor(id: string) {
+    this.mensaje = `La disponibilidad de la estación ${id} aún no está calculada`;
+  }
+}
+
 export type ErrorNombreEstacion =
   NombreEstacionVacioError | NombreEstacionDemasiadoLargoError;
 
@@ -96,3 +107,6 @@ export type ErrorListarEstaciones = GestorIdInvalidoError;
 
 export type ErrorObtenerEstacion =
   GestorIdInvalidoError | EstacionIdInvalidoError | EstacionNoEncontradaError;
+
+export type ErrorObtenerDisponibilidad =
+  ErrorObtenerEstacion | DisponibilidadNoCalculadaError;
