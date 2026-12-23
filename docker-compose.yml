@@ -1,4 +1,4 @@
-# Entorno completo: Kafka + topics + estaciones + pasarela.
+# Entorno completo: Kafka + Redis + PostgreSQL/PostGIS + topics + apps.
 # Para desarrollar con npm usa docker-compose.dev.yml (npm run infra:up).
 services:
   kafka:
@@ -31,6 +31,21 @@ services:
     image: redis:8-alpine
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  postgres:
+    image: postgis/postgis:17-3.6
+    environment:
+      # Las credenciales son solo de desarrollo
+      POSTGRES_USER: ${POSTGRES_USER:?}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+      POSTGRES_DB: ${POSTGRES_DB:?}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U ciclohub -d ciclohub"]
       interval: 5s
       timeout: 3s
       retries: 10
@@ -72,10 +87,16 @@ services:
       PORT: 3001
       KAFKA_BROKERS: kafka:9092
       REDIS_URL: redis://redis:6379
+      POSTGRES_HOST: postgres
+      POSTGRES_USER: ${POSTGRES_USER:?}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+      POSTGRES_DB: ${POSTGRES_DB:?}
     depends_on:
       crear-topics:
         condition: service_completed_successfully
       redis:
+        condition: service_healthy
+      postgres:
         condition: service_healthy
 
   # Una sola réplica: los *.reply tienen 1 partición.
@@ -93,3 +114,6 @@ services:
     depends_on:
       estaciones:
         condition: service_healthy
+
+volumes:
+  postgres-data:
