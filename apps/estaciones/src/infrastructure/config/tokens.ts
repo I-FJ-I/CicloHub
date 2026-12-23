@@ -1,1 +1,2 @@
 export const EVENTOS_CLIENT = 'EVENTOS_CLIENT';
+export const DATA_SOURCE = 'DATA_SOURCE';
