@@ -21,6 +21,7 @@ export class Estacion extends AggregateRoot {
     readonly nombre: NombreEstacion,
     readonly capacidad: Capacidad,
     readonly coordenadas: Coordenadas,
+    readonly alta: Date,
     id?: UniqueEntityID,
   ) {
     super(id);
@@ -51,6 +52,7 @@ export class Estacion extends AggregateRoot {
       nombre.value,
       capacidad.value,
       coordenadas.value,
+      new Date(),
     );
     estacion.addDomainEvent(
       new EstacionDadaDeAltaEvent(
@@ -70,12 +72,14 @@ export class Estacion extends AggregateRoot {
     nombre: NombreEstacion,
     capacidad: Capacidad,
     coordenadas: Coordenadas,
+    alta: Date,
   ): Estacion {
     return new Estacion(
       gestorId,
       nombre,
       capacidad,
       coordenadas,
+      alta,
       UniqueEntityID.create(id),
     );
   }

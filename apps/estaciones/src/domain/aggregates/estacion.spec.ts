@@ -62,6 +62,7 @@ describe('Estacion', () => {
 
   it('reconstruir no emite eventos y conserva el id', () => {
     const id = '0b6f3a3e-6b8e-4f8b-9d1a-2f3c4d5e6f70';
+    const alta = new Date('2026-12-01T10:30:00.000Z');
 
     const estacion = Estacion.reconstruir(
       id,
@@ -69,6 +70,7 @@ describe('Estacion', () => {
       valor(NombreEstacion.crear('Plaza Circular')),
       valor(Capacidad.crear(20)),
       valor(Coordenadas.crear(37.99, -1.13)),
+      alta,
     );
 
     expect(estacion.id.id).toBe(id);
