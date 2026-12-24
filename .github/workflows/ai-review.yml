@@ -2,7 +2,7 @@ name: AI Code Review
 
 on:
   pull_request:
-    types: [opened, synchronize]
+    types: [opened]
 
 jobs:
   ai-review:
@@ -28,7 +28,7 @@ jobs:
           python-version: '3.10'
 
       - name: Instalar dependencias
-        run: "pip install --only-binary :all: requests==2.32.3"
+        run: 'pip install --only-binary :all: requests==2.32.3'
 
       - name: Generar resumen con IA y comentar
         env:
