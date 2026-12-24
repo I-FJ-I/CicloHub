@@ -3,10 +3,8 @@ import { type ClienteRedis, REDIS, redisProvider } from '@app/redis';
 import { EstacionesService } from './application/services/servicio-estaciones';
 import { IServicioEstaciones } from './domain/ports/servicio-estaciones.port';
 import { EstacionRepository } from './domain/repositories/estacion.repository';
-import { EstacionMemoryRepository } from './infrastructure/persistence/estacion.memory.repository';
 import { EstacionesController } from './presentation/controllers/estaciones.controller';
 import { HealthController } from './presentation/controllers/health.controller';
-import { EVENTOS_CLIENT } from './infrastructure/config/tokens';
 import { ClientsModule, Transport } from '@nestjs/microservices';
 import { BusEventosPort } from './domain/ports/bus-eventos.port';
 import { KafkaEventBus } from './infrastructure/adapters/bus-eventos.kafka.adapter';
@@ -14,6 +12,10 @@ import { ServicioDisponibilidad } from './application/services/servicio-disponib
 import { DisponibilidadLectura } from './domain/ports/disponibilidad-lectura.port';
 import { DisponibilidadRedisLectura } from './infrastructure/persistence/disponibilidad.redis.lectura';
 import { DisponibilidadController } from './presentation/controllers/disponibilidad.controller';
+import { DataSource } from 'typeorm';
+import { EstacionPgRepository } from './infrastructure/persistence/estacion.pg.repository';
+import { dataSourceProvider } from './infrastructure/persistence/data-source.provider';
+import { DATA_SOURCE, EVENTOS_CLIENT } from './infrastructure/config/tokens';
 
 @Module({
   controllers: [
@@ -41,19 +43,23 @@ import { DisponibilidadController } from './presentation/controllers/disponibili
     ]),
   ],
   providers: [
-    { provide: EstacionRepository, useClass: EstacionMemoryRepository },
+    { provide: EstacionRepository, useClass: EstacionPgRepository },
     { provide: BusEventosPort, useClass: KafkaEventBus },
     { provide: IServicioEstaciones, useClass: EstacionesService },
     redisProvider,
+    dataSourceProvider,
     { provide: DisponibilidadLectura, useClass: DisponibilidadRedisLectura },
     ServicioDisponibilidad,
   ],
 })
 export class EstacionesModule implements OnApplicationShutdown {
-  constructor(@Inject(REDIS) private readonly redis: ClienteRedis) {}
+  constructor(
+    @Inject(REDIS) private readonly redis: ClienteRedis,
+    @Inject(DATA_SOURCE) private readonly dataSource: DataSource,
+  ) {}
 
-  // Cierra la conexión con Redis al parar (main.ts llama a enableShutdownHooks)
+  // Cierra Redis y PostgreSQL al parar (main.ts llama a enableShutdownHooks)
   async onApplicationShutdown(): Promise<void> {
-    await this.redis.close();
+    await Promise.all([this.redis.close(), this.dataSource.destroy()]);
   }
 }

@@ -44,8 +44,9 @@ Content-Type: application/json
 }
 
 ### 4. Límite del plan Básico (409 Conflict en la petición 11)
-# NOTA: El repositorio está en memoria, así que hay que reiniciar el servicio
-# de estaciones para empezar el contador de cero.
+# Las estaciones están en PostgreSQL: el contador sobrevive a reiniciar
+# `estaciones`.Para empezar de cero con el mismo gestor, borra los datos con
+# `docker compose -f docker-compose.dev.yml down -v` (o cambia de UUID).
 POST {{pasarela}}/estaciones
 Content-Type: application/json
 
