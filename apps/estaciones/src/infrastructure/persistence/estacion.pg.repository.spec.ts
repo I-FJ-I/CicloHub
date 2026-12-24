@@ -104,7 +104,6 @@ describe('EstacionPgRepository (sin base de datos)', () => {
 
       const sql = runners[0].sql.join('\n');
       expect(sql).toContain('pg_advisory_xact_lock');
-      expect(sql).toContain('CREATE EXTENSION IF NOT EXISTS postgis');
       expect(sql).toContain(`CREATE SCHEMA IF NOT EXISTS ${ESQUEMA_MURCIA}`);
       expect(sql).toContain(
         `CREATE TABLE IF NOT EXISTS ${ESQUEMA_MURCIA}.estaciones`,

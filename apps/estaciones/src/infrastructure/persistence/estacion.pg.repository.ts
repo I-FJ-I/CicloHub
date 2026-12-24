@@ -99,9 +99,9 @@ export class EstacionPgRepository extends EstacionRepository {
     return nueva;
   }
 
-  // Para un gestor concreto crea en base de datos lo que aún no tenga: PostGIS,
+  // Para un gestor concreto crea en base de datos lo que aún no tenga:
   // el esquema, la tabla estaciones, y un índice para estaciones a partir de
-  // la ubicación.
+  // la ubicación. PostGIS debe estar ya instalado en la base de datos.
   private async crearEsquema(gestorId: GestorId): Promise<void> {
     const esquema = nombreEsquema(gestorId);
     const runner = this.dataSource.createQueryRunner();
@@ -111,7 +111,6 @@ export class EstacionPgRepository extends EstacionRepository {
       await runner.query('SELECT pg_advisory_xact_lock(hashtext($1))', [
         esquema,
       ]); // Se evita que dos llamadas se ejecuten paralelamente.
-      await runner.query('CREATE EXTENSION IF NOT EXISTS postgis');
       await runner.query(`CREATE SCHEMA IF NOT EXISTS ${esquema}`);
       await runner.query(`
         CREATE TABLE IF NOT EXISTS ${esquema}.estaciones (

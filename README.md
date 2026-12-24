@@ -213,11 +213,13 @@ Alternativas descartadas: un grupo de consumidores por réplica (todas reciben t
 
 Ejemplos listos para ejecutar en [`request/estaciones.rest`](request/estaciones.rest) y [`request/salud.rest`](request/salud.rest).
 
-> **Persistencia en memoria:** los datos se pierden al reiniciar `estaciones`. El `gestorId` va en la petición hasta que la pasarela valide el JWT.
+> El `gestorId` va en la petición hasta que la pasarela valide el JWT.
 
 ### Base de datos de las estaciones
 
 Las estaciones se guardan en PostgreSQL con PostGIS, que se levanta junto al resto de la infraestructura de desarrollo. Los datos sobreviven a reiniciar `estaciones` y a `npm run infra:down`; solo `down -v` los borra.
+
+**La base de datos necesita PostGIS ya instalado**: la imagen utilizada para desarrollo ``(postgis/postgis)`` ya lo trae; no obstante, en otros entornos, un administrador debe instalarlo antes de arrancar estaciones.
 
 ```bash
 npm run infra:up                       # Kafka, Redis y PostgreSQL
