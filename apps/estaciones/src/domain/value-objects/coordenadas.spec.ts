@@ -37,4 +37,10 @@ describe('Coordenadas', () => {
 
     expect(a.ok && b.ok && a.value.equals(b.value)).toBe(false);
   });
+
+  it.each([undefined, null])('no es igual a %s', (otras) => {
+    const a = Coordenadas.crear(10, 20);
+
+    expect(a.ok && a.value.equals(otras as unknown as Coordenadas)).toBe(false);
+  });
 });

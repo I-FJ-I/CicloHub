@@ -24,4 +24,19 @@ describe('EstacionId', () => {
       expect(!r.ok && r.error).toBeInstanceOf(EstacionIdInvalidoError);
     },
   );
+
+  it.each([`x${UUID}`, `${UUID}x`])(
+    'rechaza un UUID con texto alrededor: "%s"',
+    (valor) => {
+      const r = EstacionId.crear(valor);
+
+      expect(!r.ok && r.error).toBeInstanceOf(EstacionIdInvalidoError);
+    },
+  );
+
+  it('rechaza un valor que no es string aunque contenga un UUID', () => {
+    const r = EstacionId.crear([UUID] as unknown as string);
+
+    expect(!r.ok && r.error).toBeInstanceOf(EstacionIdInvalidoError);
+  });
 });

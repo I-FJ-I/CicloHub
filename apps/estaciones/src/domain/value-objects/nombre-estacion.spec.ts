@@ -34,4 +34,13 @@ describe('NombreEstacion', () => {
 
     expect(!r.ok && r.error).toBeInstanceOf(NombreEstacionDemasiadoLargoError);
   });
+
+  it.each([undefined, null, 42])(
+    'rechaza un valor que no es string (%s)',
+    (valor) => {
+      const r = NombreEstacion.crear(valor as unknown as string);
+
+      expect(!r.ok && r.error).toBeInstanceOf(NombreEstacionVacioError);
+    },
+  );
 });
