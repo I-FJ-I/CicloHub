@@ -32,16 +32,17 @@ Plataforma **Software as a Service (SaaS)** para la gestión integral de sistema
 
 ## Arquitectura y Stack Tecnológico
 
-### Implementado (v0.1.0)
+### Implementado (v0.2.0)
 
 | Área | Qué hay |
 | --- | --- |
-| Backend | Monorepo NestJS con dos aplicaciones: `pasarela` (API HTTP) y `estaciones` (microservicio), y las librerías `@app/core` y `@app/messaging-contracts`. Arquitectura hexagonal y DDD en `estaciones`. |
-| Mensajería | Kafka (petición-respuesta de NestJS, `Transport.KAFKA`). |
+| Backend | Monorepo NestJS con tres aplicaciones: `pasarela` (API HTTP), `estaciones` (microservicio) y `proyectores` (proyecta eventos en vistas de lectura), y las librerías `@app/core`, `@app/messaging-contracts` y `@app/redis`. Arquitectura hexagonal y DDD. |
+| Mensajería | Kafka: petición-respuesta pasarela ↔ estaciones (`Transport.KAFKA`) y evento `estaciones.estacion.creada`, que consume `proyectores`. |
 | Persistencia | PostgreSQL + PostGIS (TypeORM, un esquema `g_<gestorId>` por gestor) para las estaciones y Redis para la disponibilidad. |
 | Calidad | ESLint + Prettier, Jest (unitarios y e2e), SonarQube Cloud. |
 | Contenedores | `Dockerfile` multietapa y Docker Compose (desarrollo y entorno completo). |
 | CI/CD | GitHub Actions (`ci.yml`, `release.yml`) e imágenes en GitHub Container Registry. |
+| API | OpenAPI 3 con `@nestjs/swagger`: Swagger UI en `/api` y documento JSON en `/api-json`. |
 
 ### Previsto
 
@@ -50,7 +51,7 @@ El desarrollo del Producto Mínimo Viable (MVP) sigue un enfoque evolutivo e inc
 * **Backend:**
   * **Runtime & Framework:** Node.js con NestJS.
   * **Diseño y Arquitectura:** Arquitectura Limpia / Hexagonal, Domain-Driven Design (DDD), microservicios orientados a eventos sobre **Kafka** y aplicación de patrones **CQRS** y **Event Sourcing**.
-  * **APIs:** API Gateway bajo especificación **OpenAPI** y módulo de consultas mediante **GraphQL**.
+  * **APIs:** módulo de consultas mediante **GraphQL** (la especificación **OpenAPI** de la pasarela ya está implementada).
 * **Frontend & Movilidad:**
   * **Web:** Evolución desde arquitectura MVC hacia componentes con **React** y **Next.js**, incorporando capacidades de **PWA** (*Progressive Web App*).
   * **Móvil:** Aplicación híbrida desarrollada con **React Native** (iOS y Android).
@@ -89,14 +90,17 @@ CicloHub/
 │   ├── workflows/            # ci.yml, release.yml, ai-review.yml
 │   └── PULL_REQUEST_TEMPLATE.md
 ├── apps/
-│   ├── pasarela/             # API Gateway HTTP (puerto 3000)
-│   └── estaciones/           # Microservicio de estaciones (Kafka; HTTP de salud en 3001)
+│   ├── pasarela/             # API Gateway HTTP (puerto 3000) con Swagger en /api
+│   ├── estaciones/           # Microservicio de estaciones (Kafka + PostgreSQL; HTTP de salud en 3001)
+│   └── proyectores/          # Consume eventos de Kafka y mantiene la disponibilidad en Redis (3002)
 ├── libs/
 │   ├── core/                 # Bloques comunes de DDD (@app/core)
-│   └── messaging-contracts/  # Patrones y contratos de mensajes (@app/messaging-contracts)
+│   ├── messaging-contracts/  # Patrones, contratos y eventos (@app/messaging-contracts)
+│   └── redis/                # Cliente y claves de Redis (@app/redis)
+├── test/                     # Configuración de los tests de integración
 ├── request/                  # Ficheros .rest para pruebas manuales (REST Client)
 ├── scripts/                  # crear-topics.mjs (topics de Kafka)
-├── Dockerfile                # Imagen multietapa de las dos apps (--build-arg APP=…)
+├── Dockerfile                # Imagen multietapa de las tres apps (--build-arg APP=…)
 ├── docker-compose.dev.yml    # Kafka, Redis y PostgreSQL/PostGIS, para desarrollar con npm.
 ├── docker-compose.yml        # Entorno completo en contenedores
 └── README.md
@@ -133,6 +137,7 @@ Todo el equipo trabaja en el mismo entorno: **Node 24**, npm, Docker y GitHub CL
 ```bash
 cp .env.example .env
 npm run infra:up                        # Kafka (:9092), Redis (:6379), PostgreSQL PostGIS (:5432) y topics
+npm run start:proyectores               # → :3002 (disponibilidad en Redis)
 npm run start:estaciones                # → :3001
 npm run start:pasarela                  # pasarela → :3000
 curl localhost:3000/estaciones/health   # pasarela → Kafka → estaciones
@@ -147,6 +152,8 @@ Se leen de `.env` si existe (copia de [`.env.example`](.env.example)):
 | Variable | Por defecto | Para qué |
 | --- | --- | --- |
 | `KAFKA_BROKERS` | `localhost:9092` | Brokers de Kafka separados por comas. En Docker Compose es `kafka:9092`. |
+| `REDIS_URL` | `redis://localhost:6379` | Redis de la disponibilidad (`estaciones` y `proyectores`). En Docker Compose es `redis://redis:6379`. |
+| `POSTGRES_HOST` | `localhost` | Host de PostgreSQL (opcional). En Docker Compose es `postgres`. |
 | `POSTGRES_USER` | — | Usuario de PostgreSQL de `estaciones` (obligatoria). |
 | `POSTGRES_PASSWORD` | — | Contraseña (obligatoria). |
 | `POSTGRES_DB` | — | Base de datos (obligatoria). |
@@ -161,10 +168,11 @@ Se leen de `.env` si existe (copia de [`.env.example`](.env.example)):
 | `npm run test:integration` | Tests de integración contra Redis y PostgreSQL/PostGIS reales (se debe haber lanzado antes `npm run infra:up`). |
 | `npm run typecheck` | Comprobación de tipos con `tsc --noEmit`. |
 | `npm test` / `test:cov` | Tests unitarios con Jest (con cobertura). |
-| `npm run test:e2e` | Tests e2e de `pasarela` y `estaciones`. |
-| `npm run build` | Compila las dos apps en `dist/`. |
+| `npm run test:e2e` | Tests e2e de `pasarela`, `estaciones` y `proyectores`. |
+| `npm run build` | Compila las tres apps en `dist/`. |
 | `npm run infra:up` / `infra:down` | Levanta o para Kafka, Redis y PostgreSQL de desarrollo y crea los topics. |
 | `npm run sonar` | Análisis con un SonarQube local en `localhost:9000` (necesita `SONAR_TOKEN`). |
+| `npm run start:<app>` | «Arranca pasarela, estaciones o proyectores en modo watch |
 
 ### Levantar todo con Docker
 
@@ -176,15 +184,15 @@ Hay dos ficheros de Compose:
 | `docker-compose.yml` | Entorno completo en contenedores: Kafka, Redis, PostgreSQL/PostGIS, creación de topics y las apps. |
 
 ```bash
-npm run infra:down                         # si tienes levantado el Kafka de desarrollo
+npm run infra:down                         # si tienes levantada la infraestructura de desarrollo
 docker compose up -d --build --wait        # construye las imágenes y espera a que todo esté sano
-docker compose ps -a                       # kafka, estaciones y pasarela (healthy); crear-topics Exited (0)
+docker compose ps -a                       # kafka, redis, postgres, proyectores, estaciones y pasarela (healthy); crear-topics Exited (0)
 curl localhost:3000/health                 # {"status":"UP"}
 curl localhost:3000/estaciones/health      # pasarela → Kafka → estaciones
 docker compose down -v                     # parar y borrar
 ```
 
-* **Imágenes:** un solo [`Dockerfile`](Dockerfile) multietapa para las dos apps (`--build-arg APP=pasarela|estaciones`). La imagen final usa `node:24-slim`, se ejecuta con un usuario sin privilegios de root y tiene un `HEALTHCHECK` contra `/health`.
+* **Imágenes:** un solo [`Dockerfile`](Dockerfile) multietapa para las tres apps (`--build-arg APP=pasarela|estaciones`). La imagen final usa `node:24-slim`, se ejecuta con un usuario sin privilegios de root y tiene un `HEALTHCHECK` contra `/health`.
 * **Topics:** el servicio `crear-topics` ejecuta `scripts/crear-topics.mjs` (el mismo script que `npm run infra:up`) antes de arrancar las apps. La creación automática de topics de Kafka está desactivada.
 * **Kafka** no se publica en el equipo: las apps lo encuentran como `kafka:9092` dentro de la red de Compose. Solo se expone la pasarela, en el puerto `3000`.
 * **No escales la pasarela** (`--scale pasarela=2`): mira el aviso de abajo.
@@ -210,16 +218,38 @@ Alternativas descartadas: un grupo de consumidores por réplica (todas reciben t
 | `POST /estaciones` | Alta de una estación (valida el límite del plan del gestor). |
 | `GET /estaciones?gestorId=<uuid>` | Listado de las estaciones de un gestor. |
 | `GET /estaciones/:id?gestorId=<uuid>` | Detalle de una estación. |
+| `GET /estaciones/:id/disponibilidad?gestorId=<uuid>` | Disponibilidad de una estación: `bicis`, `libres` y `estado` (vista en Redis que mantiene `proyectores`; consistencia eventual). |
 
 Ejemplos listos para ejecutar en [`request/estaciones.rest`](request/estaciones.rest) y [`request/salud.rest`](request/salud.rest).
 
 > El `gestorId` va en la petición hasta que la pasarela valide el JWT.
 
+### Documentación de la API (OpenAPI / Swagger)
+
+Con la pasarela arrancada:
+
+* **Swagger UI:** <http://localhost:3000/api>, para ver y probar los endpoints.
+* **Documento OpenAPI (JSON):** <http://localhost:3000/api-json>, para importarlo en Postman o generar clientes.
+
+La configuración está en [`apps/pasarela/src/infrastructure/config/openapi.ts`](apps/pasarela/src/infrastructure/config/openapi.ts) (título, versión de la API y etiquetas `salud` y `estaciones`).
+
+**Al añadir un endpoint:**
+
+1. Documenta los DTO con comentarios JSDoc y `@example`: el plugin de `@nestjs/swagger` (activado en `nest-cli.json`) genera el esquema a partir de los tipos, los decoradores de `class-validator` y esos comentarios.
+2. En el controlador, describe la operación y sus respuestas con `@ApiOperation`, `@ApiOkResponse` / `@ApiCreatedResponse` y las de error (`@ApiBadRequestResponse`, `@ApiNotFoundResponse`…).
+3. Sube la versión en `setVersion(...)` cuando cambie la API pública, en línea con la etiqueta de `release.yml`.
+
+> El esquema de seguridad `jwt` (*Bearer*) ya está declarado, pero ningún endpoint lo exige todavía: el `gestorId` va en la petición hasta que la pasarela valide el JWT.
+
 ### Base de datos de las estaciones
 
 Las estaciones se guardan en PostgreSQL con PostGIS, que se levanta junto al resto de la infraestructura de desarrollo. Los datos sobreviven a reiniciar `estaciones` y a `npm run infra:down`; solo `down -v` los borra.
 
-**La base de datos necesita PostGIS ya instalado**: la imagen utilizada para desarrollo ``(postgis/postgis)`` ya lo trae; no obstante, en otros entornos, un administrador debe instalarlo antes de arrancar estaciones.
+Cada gestor tiene su propio esquema `g_<UUID sin guiones>` con su tabla `estaciones`; cada operación fija `SET LOCAL search_path` dentro de una transacción, así que un gestor no puede ver las estaciones de otro. El esquema, la tabla y el índice GiST se crean la primera vez que el gestor da de alta una estación.
+
+La **disponibilidad** no está en PostgreSQL: `proyectores` la mantiene en Redis a partir del evento `estaciones.estacion.creada` (consistencia eventual).
+
+**La base de datos necesita PostGIS ya instalado.** La imagen de desarrollo (`postgis/postgis`) lo trae; en otros entornos, un administrador debe instalarlo antes de arrancar `estaciones`.
 
 ```bash
 npm run infra:up                       # Kafka, Redis y PostgreSQL
@@ -234,9 +264,12 @@ docker compose -f docker-compose.dev.yml down -v   # parar y borrar los datos
 **`ci.yml`** se ejecuta en cada PR y en cada push a `main`:
 
 ```text
-lint (ESLint + tipos) → test-unit (unitarios + e2e, informe JUnit) → quality (SonarQube Cloud, informativo)
+lint (ESLint + tipos) → test-unit (unitarios + e2e, informe JUnit) → test-integration (Redis y PostgreSQL reales)
+                                                                   → quality (SonarQube Cloud, informativo)
                                                                    → build → smoke (entorno completo con Docker Compose)
 ```
+
+`smoke` levanta `docker-compose.yml` y comprueba `/health`, la salud de `estaciones` por Kafka, un alta de extremo a extremo (201) y que la disponibilidad de esa estación aparece en Redis y se puede consultar por HTTP.
 
 `main` está protegida: hace falta PR, la aprobación de un Code Owner y los checks `lint`, `test-unit` y `build` en verde.
 
@@ -248,14 +281,26 @@ git tag v0.2.0
 git push origin v0.2.0
 ```
 
-Vuelve a pasar los tests y publica en GitHub Container Registry:
+Imágenes:
 
 * `ghcr.io/i-fj-i/ciclohub-pasarela:<versión>`
 * `ghcr.io/i-fj-i/ciclohub-estaciones:<versión>`
+* `ghcr.io/i-fj-i/ciclohub-proyectores:<versión>`
 
 La Release de GitHub se crea a mano desde la etiqueta (*Releases › Draft a new release*).
 
 **`ai-review.yml`** añade una revisión automática del PR con IA.
+
+---
+
+## Versiones
+
+| Versión | Qué incluye |
+| --- | --- |
+| `v0.1.0` | Pasarela y estaciones por Kafka; alta, listado y detalle de estaciones (en memoria); CI con `smoke` y publicación en GHCR. |
+| `v0.2.0` | Estaciones en PostgreSQL + PostGIS (esquema por gestor); evento de alta por Kafka; app `proyectores` con la disponibilidad en Redis; `GET /estaciones/:id/disponibilidad`; OpenAPI/Swagger; job `test-integration`. |
+
+Notas de cada versión en [Releases](https://github.com/I-FJ-I/CicloHub/releases).
 
 ---
 
