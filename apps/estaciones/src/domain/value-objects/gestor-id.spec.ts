@@ -33,4 +33,21 @@ describe('GestorId', () => {
 
     expect(a.ok && b.ok && a.value.equals(b.value)).toBe(true);
   });
+
+  // La expresión regular va anclada con ^ y $: sin ellas, un texto que solo
+  // contiene un UUID acabaría formando parte del nombre del esquema g_<gestorId>
+  it.each([`x${UUID}`, `${UUID}; DROP SCHEMA x`])(
+    'rechaza un UUID con texto alrededor: "%s"',
+    (valor) => {
+      const r = GestorId.crear(valor);
+
+      expect(!r.ok && r.error).toBeInstanceOf(GestorIdInvalidoError);
+    },
+  );
+
+  it('rechaza un valor que no es string aunque contenga un UUID', () => {
+    const r = GestorId.crear([UUID] as unknown as string);
+
+    expect(!r.ok && r.error).toBeInstanceOf(GestorIdInvalidoError);
+  });
 });
