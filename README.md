@@ -32,7 +32,7 @@ Plataforma **Software as a Service (SaaS)** para la gestión integral de sistema
 
 ## Arquitectura y Stack Tecnológico
 
-### Implementado (v0.1.0)
+### Implementado (v0.2.0)
 
 | Área | Qué hay |
 | --- | --- |
@@ -42,6 +42,7 @@ Plataforma **Software as a Service (SaaS)** para la gestión integral de sistema
 | Calidad | ESLint + Prettier, Jest (unitarios y e2e), SonarQube Cloud. |
 | Contenedores | `Dockerfile` multietapa y Docker Compose (desarrollo y entorno completo). |
 | CI/CD | GitHub Actions (`ci.yml`, `release.yml`) e imágenes en GitHub Container Registry. |
+| API | OpenAPI 3 con `@nestjs/swagger`: Swagger UI en `/api` y documento JSON en `/api-json`. |
 
 ### Previsto
 
@@ -50,7 +51,7 @@ El desarrollo del Producto Mínimo Viable (MVP) sigue un enfoque evolutivo e inc
 * **Backend:**
   * **Runtime & Framework:** Node.js con NestJS.
   * **Diseño y Arquitectura:** Arquitectura Limpia / Hexagonal, Domain-Driven Design (DDD), microservicios orientados a eventos sobre **Kafka** y aplicación de patrones **CQRS** y **Event Sourcing**.
-  * **APIs:** API Gateway bajo especificación **OpenAPI** y módulo de consultas mediante **GraphQL**.
+  * **APIs:** módulo de consultas mediante **GraphQL** (la especificación **OpenAPI** de la pasarela ya está implementada).
 * **Frontend & Movilidad:**
   * **Web:** Evolución desde arquitectura MVC hacia componentes con **React** y **Next.js**, incorporando capacidades de **PWA** (*Progressive Web App*).
   * **Móvil:** Aplicación híbrida desarrollada con **React Native** (iOS y Android).
@@ -210,10 +211,28 @@ Alternativas descartadas: un grupo de consumidores por réplica (todas reciben t
 | `POST /estaciones` | Alta de una estación (valida el límite del plan del gestor). |
 | `GET /estaciones?gestorId=<uuid>` | Listado de las estaciones de un gestor. |
 | `GET /estaciones/:id?gestorId=<uuid>` | Detalle de una estación. |
+| `GET /estaciones/:id/disponibilidad?gestorId=<uuid>` | Disponibilidad de una estación: `bicis`, `libres` y `estado` (vista en Redis que mantiene `proyectores`; consistencia eventual). |
 
 Ejemplos listos para ejecutar en [`request/estaciones.rest`](request/estaciones.rest) y [`request/salud.rest`](request/salud.rest).
 
 > El `gestorId` va en la petición hasta que la pasarela valide el JWT.
+
+### Documentación de la API (OpenAPI / Swagger)
+
+Con la pasarela arrancada:
+
+* **Swagger UI:** <http://localhost:3000/api>, para ver y probar los endpoints.
+* **Documento OpenAPI (JSON):** <http://localhost:3000/api-json>, para importarlo en Postman o generar clientes.
+
+La configuración está en [`apps/pasarela/src/infrastructure/config/openapi.ts`](apps/pasarela/src/infrastructure/config/openapi.ts) (título, versión de la API y etiquetas `salud` y `estaciones`).
+
+**Al añadir un endpoint:**
+
+1. Documenta los DTO con comentarios JSDoc y `@example`: el plugin de `@nestjs/swagger` (activado en `nest-cli.json`) genera el esquema a partir de los tipos, los decoradores de `class-validator` y esos comentarios.
+2. En el controlador, describe la operación y sus respuestas con `@ApiOperation`, `@ApiOkResponse` / `@ApiCreatedResponse` y las de error (`@ApiBadRequestResponse`, `@ApiNotFoundResponse`…).
+3. Sube la versión en `setVersion(...)` cuando cambie la API pública, en línea con la etiqueta de `release.yml`.
+
+> El esquema de seguridad `jwt` (*Bearer*) ya está declarado, pero ningún endpoint lo exige todavía: el `gestorId` va en la petición hasta que la pasarela valide el JWT.
 
 ### Base de datos de las estaciones
 
@@ -234,9 +253,12 @@ docker compose -f docker-compose.dev.yml down -v   # parar y borrar los datos
 **`ci.yml`** se ejecuta en cada PR y en cada push a `main`:
 
 ```text
-lint (ESLint + tipos) → test-unit (unitarios + e2e, informe JUnit) → quality (SonarQube Cloud, informativo)
+lint (ESLint + tipos) → test-unit (unitarios + e2e, informe JUnit) → test-integration (Redis y PostgreSQL reales)
+                                                                   → quality (SonarQube Cloud, informativo)
                                                                    → build → smoke (entorno completo con Docker Compose)
 ```
+
+`smoke` levanta `docker-compose.yml` y comprueba `/health`, la salud de `estaciones` por Kafka, un alta de extremo a extremo (201) y que la disponibilidad de esa estación aparece en Redis y se puede consultar por HTTP.
 
 `main` está protegida: hace falta PR, la aprobación de un Code Owner y los checks `lint`, `test-unit` y `build` en verde.
 
@@ -248,14 +270,26 @@ git tag v0.2.0
 git push origin v0.2.0
 ```
 
-Vuelve a pasar los tests y publica en GitHub Container Registry:
+Imágenes:
 
 * `ghcr.io/i-fj-i/ciclohub-pasarela:<versión>`
 * `ghcr.io/i-fj-i/ciclohub-estaciones:<versión>`
+* `ghcr.io/i-fj-i/ciclohub-proyectores:<versión>`
 
 La Release de GitHub se crea a mano desde la etiqueta (*Releases › Draft a new release*).
 
 **`ai-review.yml`** añade una revisión automática del PR con IA.
+
+---
+
+## Versiones
+
+| Versión | Qué incluye |
+| --- | --- |
+| `v0.1.0` | Pasarela y estaciones por Kafka; alta, listado y detalle de estaciones (en memoria); CI con `smoke` y publicación en GHCR. |
+| `v0.2.0` | Estaciones en PostgreSQL + PostGIS (esquema por gestor); evento de alta por Kafka; app `proyectores` con la disponibilidad en Redis; `GET /estaciones/:id/disponibilidad`; OpenAPI/Swagger; job `test-integration`. |
+
+Notas de cada versión en [Releases](https://github.com/I-FJ-I/CicloHub/releases).
 
 ---
 
