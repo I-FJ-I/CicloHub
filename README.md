@@ -38,7 +38,7 @@ Plataforma **Software as a Service (SaaS)** para la gestión integral de sistema
 | --- | --- |
 | Backend | Monorepo NestJS con dos aplicaciones: `pasarela` (API HTTP) y `estaciones` (microservicio), y las librerías `@app/core` y `@app/messaging-contracts`. Arquitectura hexagonal y DDD en `estaciones`. |
 | Mensajería | Kafka (petición-respuesta de NestJS, `Transport.KAFKA`). |
-| Persistencia | En memoria (PostgreSQL + PostGIS en curso, #32). |
+| Persistencia | PostgreSQL + PostGIS (TypeORM, un esquema `g_<gestorId>` por gestor) para las estaciones y Redis para la disponibilidad. |
 | Calidad | ESLint + Prettier, Jest (unitarios y e2e), SonarQube Cloud. |
 | Contenedores | `Dockerfile` multietapa y Docker Compose (desarrollo y entorno completo). |
 | CI/CD | GitHub Actions (`ci.yml`, `release.yml`) e imágenes en GitHub Container Registry. |
@@ -97,7 +97,7 @@ CicloHub/
 ├── request/                  # Ficheros .rest para pruebas manuales (REST Client)
 ├── scripts/                  # crear-topics.mjs (topics de Kafka)
 ├── Dockerfile                # Imagen multietapa de las dos apps (--build-arg APP=…)
-├── docker-compose.dev.yml    # Solo Kafka, para desarrollar con npm
+├── docker-compose.dev.yml    # Kafka, Redis y PostgreSQL/PostGIS, para desarrollar con npm.
 ├── docker-compose.yml        # Entorno completo en contenedores
 └── README.md
 ```
@@ -132,7 +132,7 @@ Todo el equipo trabaja en el mismo entorno: **Node 24**, npm, Docker y GitHub CL
 
 ```bash
 cp .env.example .env
-npm run infra:up                        # Kafka en localhost:9092 y creación de topics
+npm run infra:up                        # Kafka (:9092), Redis (:6379), PostgreSQL PostGIS (:5432) y topics
 npm run start:estaciones                # → :3001
 npm run start:pasarela                  # pasarela → :3000
 curl localhost:3000/estaciones/health   # pasarela → Kafka → estaciones
@@ -147,6 +147,10 @@ Se leen de `.env` si existe (copia de [`.env.example`](.env.example)):
 | Variable | Por defecto | Para qué |
 | --- | --- | --- |
 | `KAFKA_BROKERS` | `localhost:9092` | Brokers de Kafka separados por comas. En Docker Compose es `kafka:9092`. |
+| `POSTGRES_USER` | — | Usuario de PostgreSQL de `estaciones` (obligatoria). |
+| `POSTGRES_PASSWORD` | — | Contraseña (obligatoria). |
+| `POSTGRES_DB` | — | Base de datos (obligatoria). |
+| `POSTGRES_PORT` | `5432` | Puerto del host donde `docker-compose.dev.yml` publica PostgreSQL y al que se conecta la aplicación. |
 | `PORT` | `3000` (pasarela) | Puerto HTTP de la pasarela. |
 
 ### Scripts útiles
@@ -154,11 +158,12 @@ Se leen de `.env` si existe (copia de [`.env.example`](.env.example)):
 | Script | Qué hace |
 | --- | --- |
 | `npm run lint` / `lint:fix` | ESLint + Prettier (el segundo corrige). |
+| `npm run test:integration` | Tests de integración contra Redis y PostgreSQL/PostGIS reales (se debe haber lanzado antes `npm run infra:up`). |
 | `npm run typecheck` | Comprobación de tipos con `tsc --noEmit`. |
 | `npm test` / `test:cov` | Tests unitarios con Jest (con cobertura). |
 | `npm run test:e2e` | Tests e2e de `pasarela` y `estaciones`. |
 | `npm run build` | Compila las dos apps en `dist/`. |
-| `npm run infra:up` / `infra:down` | Levanta o para el Kafka de desarrollo y crea los topics. |
+| `npm run infra:up` / `infra:down` | Levanta o para Kafka, Redis y PostgreSQL de desarrollo y crea los topics. |
 | `npm run sonar` | Análisis con un SonarQube local en `localhost:9000` (necesita `SONAR_TOKEN`). |
 
 ### Levantar todo con Docker
@@ -167,8 +172,8 @@ Hay dos ficheros de Compose:
 
 | Fichero | Para qué |
 | --- | --- |
-| `docker-compose.dev.yml` | Desarrollar con npm: solo Kafka, en `localhost:9092` (`npm run infra:up`). |
-| `docker-compose.yml` | Entorno completo en contenedores: Kafka, creación de topics, `estaciones` y `pasarela`. |
+| `docker-compose.dev.yml` | Desarrollar con npm: Kafka, Redis y PostgreSQL/PostGIS en `localhost` (`npm run infra:up`). |
+| `docker-compose.yml` | Entorno completo en contenedores: Kafka, Redis, PostgreSQL/PostGIS, creación de topics y las apps. |
 
 ```bash
 npm run infra:down                         # si tienes levantado el Kafka de desarrollo
@@ -209,6 +214,16 @@ Alternativas descartadas: un grupo de consumidores por réplica (todas reciben t
 Ejemplos listos para ejecutar en [`request/estaciones.rest`](request/estaciones.rest) y [`request/salud.rest`](request/salud.rest).
 
 > **Persistencia en memoria:** los datos se pierden al reiniciar `estaciones`. El `gestorId` va en la petición hasta que la pasarela valide el JWT.
+
+### Base de datos de las estaciones
+
+Las estaciones se guardan en PostgreSQL con PostGIS, que se levanta junto al resto de la infraestructura de desarrollo. Los datos sobreviven a reiniciar `estaciones` y a `npm run infra:down`; solo `down -v` los borra.
+
+```bash
+npm run infra:up                       # Kafka, Redis y PostgreSQL
+npm run test:integration               # tests contra Redis y PostgreSQL reales
+docker compose -f docker-compose.dev.yml down -v   # parar y borrar los datos
+```
 
 ---
 
