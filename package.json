@@ -2,9 +2,13 @@
   "name": "ciclohub",
   "version": "0.0.1",
   "description": "",
-  "author": "",
+  "author": "Francisco José Gil Gil",
+  "contributors": [
+    {"name": "Jesús Sánchez Pardo"},
+    {"name": "Jiahui Lin"}
+  ],
   "private": true,
-  "license": "UNLICENSED",
+  "license": "MIT",
   "scripts": {
     "build": "nest build pasarela && nest build estaciones && nest build proyectores",
     "format": "prettier --write \"apps/**/*.ts\" \"libs/**/*.ts\"",
