@@ -1,0 +1,18 @@
+@use 'mixins' as *
+
+// La escena llega de lado a lado. En móvil se recorta por los bordes para que
+// la furgoneta y la transportista se sigan viendo grandes.
+.portada .escena
+  width: 100%
+  height: 55vw
+  margin-top: 1rem
+  object-fit: cover
+  object-position: 51% bottom
+
+  @include escritorio
+    height: 36vw
+    max-height: 30rem
+
+.pasos img
+  height: 7.5rem
+  width: auto

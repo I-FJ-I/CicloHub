@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 120">
+<defs>
+<symbol id="bici" viewBox="0 0 160 104"><g fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><circle cx="34" cy="70" r="29"/><circle cx="126" cy="70" r="29"/><path d="M34 70 58 33 104 31 68 70Z M58 33 68 70 M55 24 60 40 M46 23H66 M126 70 102 22 M102 22 94 17 M102 22 113 19"/></g><circle cx="68" cy="70" r="6" fill="currentColor"/></symbol>
+</defs>
+<path d="M20 110h160" stroke="#12414f" stroke-width="6" stroke-linecap="round"/>
+<path d="M50 108V66M100 108V66M150 108V66" stroke="#12414f" stroke-width="9" stroke-linecap="round"/>
+<g color="#e8674a">
+<use href="#bici" x="26" y="32" width="112" height="73"/>
+</g>
+<path d="M150 60V20h30l-8 9 8 9h-30" fill="#1f7a5c"/>
+</svg>

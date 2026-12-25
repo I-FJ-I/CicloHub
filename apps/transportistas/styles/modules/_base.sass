@@ -1,0 +1,27 @@
+@use 'variables' as *
+@use 'mixins' as *
+
+@include fuente('Gabarito', 'gabarito')
+@include fuente('Figtree', 'figtree')
+
+h1, h2, h3
+  font-family: $letra-titulos
+  font-weight: 800
+  line-height: 1.05
+  text-wrap: balance
+
+a, summary
+  @include foco
+
+// Enlace para teclado: solo se ve al recibir el foco
+.saltar
+  position: absolute
+  left: 1rem
+  top: -4rem
+  z-index: 20
+  padding: 0.5rem 1rem
+  background: $color-marca
+  color: $color-sobre-marca
+
+  &:focus
+    top: 1rem

@@ -70,6 +70,17 @@
       "compilerOptions": {
         "tsConfigPath": "libs/redis/tsconfig.lib.json"
       }
+    },
+    "transportistas": {
+      "type": "application",
+      "root": "apps/transportistas",
+      "entryFile": "main",
+      "sourceRoot": "apps/transportistas/src",
+      "compilerOptions": {
+        "tsConfigPath": "apps/transportistas/tsconfig.app.json",
+        "assets": ["presentation/views/**/*", "presentation/public/**/*"],
+        "watchAssets": true
+      }
     }
   },
   "monorepo": true,

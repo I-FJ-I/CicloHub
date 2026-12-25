@@ -1,0 +1,19 @@
+@use 'variables' as *
+
+// Mismo corte que el prefijo lg: de Tailwind (mobile-first)
+@mixin escritorio
+  @media (min-width: $ancho-escritorio)
+    @content
+
+@mixin foco($color: $color-marca)
+  &:focus-visible
+    outline: 3px solid $color
+    outline-offset: 2px
+
+// Letra variable servida desde public/fonts: no se pide nada a Google
+@mixin fuente($nombre, $fichero)
+  @font-face
+    font-family: $nombre
+    src: url('/fonts/#{$fichero}.woff2') format('woff2')
+    font-weight: 400 900
+    font-display: swap
