@@ -9,10 +9,12 @@
     "source=ciclohub-node_modules,target=${containerWorkspaceFolder}/node_modules,type=volume"
   ],
   "postCreateCommand": "sudo chown node node_modules && if [ -d .githooks ]; then git config core.hooksPath .githooks; fi && if [ -f package-lock.json ]; then npm ci; fi",
-  "forwardPorts": [3000, 3001, 9000],
+  "forwardPorts": [3000, 3001, 3002, 3003, 9000],
   "portsAttributes": {
     "3000": { "label": "pasarela" },
     "3001": { "label": "estaciones" },
+    "3002": { "label": "proyectores" },
+    "3003": { "label": "transportistas" },
     "9000": { "label": "sonarqube" }
   },
   "remoteUser": "node",

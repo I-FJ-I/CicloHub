@@ -12,3 +12,5 @@ request
 .env
 docker-compose*.yml
 Dockerfile
+apps/transportistas/datos/db.json
+apps/transportistas/src/presentation/public/css

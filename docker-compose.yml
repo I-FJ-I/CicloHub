@@ -37,6 +37,7 @@ services:
 
   postgres:
     image: postgis/postgis:17-3.6
+    platform: linux/amd64
     environment:
       # Las credenciales son solo de desarrollo
       POSTGRES_USER: ${POSTGRES_USER:?}
@@ -115,5 +116,39 @@ services:
       estaciones:
         condition: service_healthy
 
+  # Datos propios de transportistas. No se publica: solo lo usa la app.
+  datos-transportistas:
+    build:
+      context: .
+      target: datos
+    image: ciclohub-datos-transportistas:local
+    volumes:
+      - transportistas-data:/app/apps/transportistas/data
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:3004/db').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  transportistas:
+    build:
+      context: .
+      args:
+        APP: transportistas
+    image: ciclohub-transportistas:local
+    ports:
+      - "3003:3003"
+    environment:
+      PORT: 3003
+      PASARELA_URL: http://pasarela:3000
+      DATOS_URL: http://datos-transportistas:3004
+      GESTOR_ID: ${GESTOR_ID:?}
+    depends_on:
+      pasarela:
+        condition: service_healthy
+      datos-transportistas:
+        condition: service_healthy
+
 volumes:
   postgres-data:
+  transportistas-data:
