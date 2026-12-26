@@ -1,94 +1,168 @@
 name: AI Code Review
 
 on:
-  pull_request:
+  pull_request_target:
     types: [opened]
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ai-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
 
 jobs:
   ai-review:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
-      pull-requests: write
       contents: read
-
+      issues: read
+      pull-requests: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      PR: ${{ github.event.pull_request.number }}
+      MODEL: ${{ vars.AI_REVIEW_MODEL }}
+      INSTRUCTIONS: .github/ai-review.md
     steps:
-      - name: Checkout repository
+      - name: Descarga de las instrucciones desde la rama destino
         uses: actions/checkout@v4
         with:
-          fetch-depth: 0
+          ref: ${{ github.event.pull_request.base.sha }} # Rama destino, nunca el código del PR
+          sparse-checkout: ${{ env.INSTRUCTIONS }} # Solo el fichero de instrucciones
+          sparse-checkout-cone-mode: false # Se le pasa un único fichero
 
-      - name: Obtener el diff del PR
+      - name: Descarga del contexto
         run: |
-          git fetch origin ${{ github.base_ref }}
-          git diff origin/${{ github.base_ref }}...HEAD > pr_diff.txt
+          set -eu
+          if [ ! -s "$INSTRUCTIONS" ]; then
+            echo "::error::No existe $INSTRUCTIONS en la rama destino"
+            exit 1
+          fi
 
-      - name: Configurar Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.10'
+          gh pr view "$PR" -R "$REPO" --json title,body,closingIssuesReferences > pr.json
 
-      - name: Instalar dependencias
-        run: 'pip install --only-binary :all: requests==2.32.3'
+          TITLE=$(jq -r '.title' pr.json)
+          BODY=$(jq -r '.body // ""' pr.json)
+          [ -n "$BODY" ] || BODY="(sin descripción)"
 
-      - name: Generar resumen con IA y comentar
+          ISSUES_TEXT=""
+          for N in $(jq -r '.closingIssuesReferences[].number' pr.json); do
+            ISSUE=$(gh issue view "$N" -R "$REPO" --json number,title,body \
+                      --jq '"### Issue #\(.number): \(.title)\n\n\(.body // "")"' \
+                    || echo "### Issue #$N"$'\n\n'"(no se ha podido leer)")
+            ISSUES_TEXT+="$ISSUE"$'\n\n'
+          done
+          [ -n "$ISSUES_TEXT" ] || ISSUES_TEXT="El PR no enlaza ninguna issue."
+
+          gh pr diff "$PR" -R "$REPO" > pr.diff
+          DIFF=$(awk '
+            /^diff --git / { in_hunk = 0; print; next }
+            !in_hunk && !/^@@ / { print; next }
+            /^@@ / {
+              match($0, /\+[0-9]+/)
+              n = substr($0, RSTART + 1, RLENGTH - 1) + 0
+              in_hunk = 1
+              print
+              next
+            }
+            /^\+/  { printf "L%-5d +%s\n", n, substr($0, 2); n++; next }
+            /^-/   { printf "       -%s\n", substr($0, 2); next }
+            /^\\/  { next }
+                   { printf "L%-5d  %s\n", n, substr($0, 2); n++ }
+          ' pr.diff)
+
+          {
+            echo "# Pull Request #$PR: $TITLE"
+            echo
+            echo "## Descripción del PR"
+            echo
+            echo "$BODY"
+            echo
+            echo "## Issues enlazadas"
+            echo
+            echo "$ISSUES_TEXT"
+            echo "## Diff del PR"
+            echo
+            echo '```diff'
+            echo "$DIFF"
+            echo '```'
+          } > prompt.md
+
+          echo "Contexto generado: $(wc -c < prompt.md) bytes"
+
+      - name: Revisión IA
         env:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
-          AI_REVIEW_MODEL: ${{ vars.AI_REVIEW_MODEL }}
         run: |
-          python -c '
-          import os, requests
+          set -eu
+          if [ -z "${GROQ_API_KEY:-}" ]; then
+            echo "::error::Falta el secreto GROQ_API_KEY"
+            exit 1
+          fi
 
-          def post_comment(text):
-              pr_num = os.environ.get("PR_NUMBER")
-              with open("comment.txt", "w", encoding="utf-8") as f:
-                  f.write(text)
-              os.system(f"gh pr comment {pr_num} -F comment.txt")
+          jq -n \
+            --arg model "$MODEL" \
+            --rawfile system "$INSTRUCTIONS" \
+            --rawfile user prompt.md \
+            '{
+               model: $model,
+               temperature: 0.2,
+               max_completion_tokens: 2000,
+               messages: [
+                 {role: "system", content: $system},
+                 {role: "user", content: $user}
+               ]
+             }
+             + (if ($model | startswith("openai/gpt-oss")) then {reasoning_effort: "low"} else {} end)' \
+            > request.json
 
-          try:
-              with open("pr_diff.txt", "r", encoding="utf-8") as f:
-                  diff = f.read().strip()
+          # --retry reintenta ante 429 (límite de uso) y errores 5xx
+          STATUS=$(curl -sS --retry 2 --retry-max-time 120 \
+            -o response.json -w '%{http_code}' \
+            https://api.groq.com/openai/v1/chat/completions \
+            -H "Authorization: Bearer $GROQ_API_KEY" \
+            -H "Content-Type: application/json" \
+            --data-binary @request.json)
 
-              if not diff:
-                  post_comment("No hay cambios de código para resumir en este PR.")
-                  raise SystemExit(0)
+          HEADER="## 🤖 Revisión automática con IA"
 
-              token = os.environ.get("GROQ_API_KEY")
-              if not token:
-                  raise ValueError("Falta el secreto GROQ_API_KEY")
+          if [ "$STATUS" != "200" ]; then
+            MSG=$(jq -r '.error.message // empty' response.json 2>/dev/null || true)
+            CODE=$(jq -r '.error.code // empty' response.json 2>/dev/null || true)
 
-              url = "https://api.groq.com/openai/v1/chat/completions"
-              headers = {
-                  "Authorization": f"Bearer {token}",
-                  "Content-Type": "application/json"
-              }
-              payload = {
-                  "model": os.environ["AI_REVIEW_MODEL"],
-                  "messages": [
-                      {"role": "system", "content": "Eres un asistente experto. Resume en lenguaje natural los siguientes cambios de código."},
-                      {"role": "user", "content": diff[:3000]}
-                  ]
-              }
+            # El PR no cabe en el límite de tokens de Groq: se avisa en el PR en lugar de fallar
+            if [ "$STATUS" = "413" ] || [ "$CODE" = "context_length_exceeded" ] \
+               || printf '%s' "$MSG" | grep -qi "too large"; then
+              echo "::warning::El PR supera el límite de tokens de Groq: $MSG"
+              {
+                echo "$HEADER"
+                echo
+                echo "> ⚠ Este PR es demasiado grande para la revisión automática: supera el límite de tokens del modelo \`$MODEL\`."
+              } > comment.md
+              exit 0
+            fi
 
-              response = requests.post(url, json=payload, headers=headers, timeout=60)
-              if not response.ok:
-                  raise RuntimeError(f"HTTP {response.status_code}: {response.text}")
+            echo "::error::Groq ha respondido HTTP $STATUS"
+            if [ -n "$MSG" ]; then echo "$MSG"; else cat response.json; fi
+            exit 1
+          fi
 
-              try:
-                  data = response.json()
-              except ValueError:
-                  ctype = response.headers.get("Content-Type")
-                  raise RuntimeError(f"HTTP {response.status_code}, Content-Type: {ctype}, cuerpo: {response.text[:300]!r}")
-              summary = data.get("choices", [{}])[0].get("message", {}).get("content")
-              if not summary:
-                  raise RuntimeError(f"Respuesta inesperada: {data}")
+          REVIEW=$(jq -r '.choices[0].message.content // empty' response.json)
+          if [ -z "$REVIEW" ]; then
+            echo "::error::Groq ha devuelto una respuesta vacía"
+            exit 1
+          fi
 
-              post_comment(summary)
+          {
+            echo "$HEADER"
+            echo
+            echo "> Revisión orientativa generada con \`$MODEL\`. Puede contener errores y no sustituye a la revisión humana."
+            echo
+            echo "$REVIEW"
+          } > comment.md
 
-          except SystemExit:
-              raise
-          except Exception as e:
-              print("ERROR:", repr(e))
-              post_comment(f"La IA ha fallado: `{e}`")
-          '
+      - name: Publicación del comentario en el PR
+        run: gh pr comment "$PR" -R "$REPO" --body-file comment.md

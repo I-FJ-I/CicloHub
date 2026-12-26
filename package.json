@@ -2,9 +2,13 @@
   "name": "ciclohub",
   "version": "0.0.1",
   "description": "",
-  "author": "",
+  "author": "Francisco José Gil Gil",
+  "contributors": [
+    {"name": "Jesús Sánchez Pardo"},
+    {"name": "Jiahui Lin"}
+  ],
   "private": true,
-  "license": "UNLICENSED",
+  "license": "MIT",
   "scripts": {
     "build": "npm run build:pasarela && npm run build:estaciones && npm run build:proyectores && npm run build:transportistas",
     "build:pasarela": "nest build pasarela",
