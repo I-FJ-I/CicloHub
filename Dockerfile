@@ -10,7 +10,7 @@ RUN npm ci --ignore-scripts
 COPY nest-cli.json tsconfig.json tsconfig.build.json ./
 COPY apps ./apps
 COPY libs ./libs
-RUN npx nest build "${APP}" \
+RUN npm run "build:${APP}" \
     && npm prune --omit=dev
 
 # ---- Etapa auxiliar: crear los topics de Kafka (solo la usa docker-compose.yml) ----
@@ -23,6 +23,16 @@ COPY libs/messaging-contracts/src ./libs/messaging-contracts/src
 COPY scripts ./scripts
 USER node
 CMD ["node", "--disable-warning=MODULE_TYPELESS_PACKAGE_JSON", "--disable-warning=TimeoutNegativeWarning", "scripts/crear-topics.mjs"]
+
+# ---- Etapa auxiliar: json-server con los datos de transportistas (solo la usa docker-compose.yml) ----
+FROM node:24-slim AS datos
+WORKDIR /app
+RUN npm install --global --ignore-scripts json-server@0.17.4
+COPY scripts/preparar-datos-transportistas.mjs ./scripts/
+COPY --chown=node apps/transportistas/data ./apps/transportistas/data
+USER node
+EXPOSE 3004
+CMD ["sh", "-c", "node scripts/preparar-datos-transportistas.mjs && exec json-server --host 0.0.0.0 --port 3004 apps/transportistas/data/db.json"]
 
 # ---- Etapa 2: runtime ----
 FROM node:24-slim

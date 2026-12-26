@@ -185,6 +185,12 @@ jobs:
             sleep 2
           done
           exit 1
+      - name: Página de inicio de transportistas
+        run: |
+          curl -fsS http://localhost:3003/ | grep -q '<title>Inicio'
+          curl -fsS -o /dev/null http://localhost:3003/css/tailwind.css
+          curl -fsS -o /dev/null http://localhost:3003/css/app.css
+
       - name: Logs de los contenedores (solo si algo falla)
         if: failure()
         run: docker compose logs
