@@ -9,4 +9,9 @@ export class PoliticaPlan {
     if (plan === 'PREMIUM') return true;
     return estacionesActuales < LIMITE_ESTACIONES_PLAN_BASICO;
   }
+
+  // null = sin límite
+  static maximoEstaciones(plan: Plan): number | null {
+    return plan === 'PREMIUM' ? null : LIMITE_ESTACIONES_PLAN_BASICO;
+  }
 }

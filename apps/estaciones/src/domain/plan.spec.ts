@@ -22,4 +22,12 @@ describe('PoliticaPlan', () => {
   it('el plan Premium no tiene límite', () => {
     expect(PoliticaPlan.permiteNuevaEstacion('PREMIUM', 1000)).toBe(true);
   });
+
+  it('el máximo del plan Básico es 10', () => {
+    expect(PoliticaPlan.maximoEstaciones('BASICO')).toBe(10);
+  });
+
+  it('el plan Premium no tiene máximo (null)', () => {
+    expect(PoliticaPlan.maximoEstaciones('PREMIUM')).toBeNull();
+  });
 });
