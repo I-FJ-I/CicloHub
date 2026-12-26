@@ -4,6 +4,7 @@ import { EstacionId } from '../../domain/value-objects/estacion-id';
 import { GestorId } from '../../domain/value-objects/gestor-id';
 import { EstacionEntity } from './estacion.entity';
 import { EstacionMapper } from './estacion.mapper';
+import { EsquemaGestor } from './esquema-gestor';
 import { EstacionPgRepository } from './estacion.pg.repository';
 import { Plan, PoliticaPlan } from '../../domain/plan';
 
@@ -101,7 +102,7 @@ describe('EstacionPgRepository (sin base de datos)', () => {
         return runner;
       },
     } as unknown as DataSource;
-    repositorio = new EstacionPgRepository(dataSource);
+    repositorio = new EstacionPgRepository(new EsquemaGestor(dataSource));
   });
 
   describe('ejecución en el esquema del gestor', () => {

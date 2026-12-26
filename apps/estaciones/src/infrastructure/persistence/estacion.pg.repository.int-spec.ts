@@ -4,6 +4,7 @@ import { Estacion } from '../../domain/aggregates/estacion';
 import { EstacionId } from '../../domain/value-objects/estacion-id';
 import { GestorId } from '../../domain/value-objects/gestor-id';
 import { crearDataSource, validarEntorno } from './data-source.provider';
+import { EsquemaGestor } from './esquema-gestor';
 import { EstacionPgRepository } from './estacion.pg.repository';
 import { nombreEsquema } from './nombre-esquema';
 import { existsSync, readFileSync } from 'node:fs';
@@ -54,7 +55,7 @@ describe('EstacionPgRepository (integración)', () => {
 
   beforeAll(async () => {
     dataSource = await crearDataSource(OPCIONES);
-    repositorio = new EstacionPgRepository(dataSource);
+    repositorio = new EstacionPgRepository(new EsquemaGestor(dataSource));
   });
 
   afterAll(async () => {
@@ -91,7 +92,9 @@ describe('EstacionPgRepository (integración)', () => {
 
       const otraConexion = await crearDataSource(OPCIONES);
       try {
-        const reiniciado = new EstacionPgRepository(otraConexion);
+        const reiniciado = new EstacionPgRepository(
+          new EsquemaGestor(otraConexion),
+        );
 
         expect(await reiniciado.contarPorGestor(gestor)).toBe(1);
         expect((await reiniciado.listarPorGestor(gestor))[0].id.id).toBe(
@@ -170,7 +173,7 @@ describe('EstacionPgRepository (integración)', () => {
       const otraConexion = await crearDataSource(OPCIONES);
       try {
         // Dos repositorios = dos procesos: cada uno ejecuta su propio DDL
-        const otro = new EstacionPgRepository(otraConexion);
+        const otro = new EstacionPgRepository(new EsquemaGestor(otraConexion));
 
         await Promise.all([
           repositorio.guardar(estacion(gestor, 'A')),
@@ -270,7 +273,7 @@ describe('EstacionPgRepository (integración)', () => {
 
       // Simula reiniciar el repositorio e intenta dar de alta
       // 10 nuevas estaciones.
-      repositorio = new EstacionPgRepository(dataSource);
+      repositorio = new EstacionPgRepository(new EsquemaGestor(dataSource));
       const resultados = await altas(gestor, 10);
       expect(resultados.filter((r) => r.guardada)).toHaveLength(9);
       expect(await repositorio.contarPorGestor(gestor)).toBe(10);

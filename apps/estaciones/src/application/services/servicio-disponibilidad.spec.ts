@@ -5,6 +5,7 @@ import {
   DisponibilidadLectura,
 } from '../../domain/ports/disponibilidad-lectura.port';
 import { EstacionMemoryRepository } from '../../infrastructure/persistence/estacion.memory.repository';
+import { PublicadorEventos } from './publicador-eventos';
 import { EstacionesService } from './servicio-estaciones';
 import { ServicioDisponibilidad } from './servicio-disponibilidad';
 
@@ -36,7 +37,7 @@ describe('ServicioDisponibilidad.obtenerDisponibilidad', () => {
   beforeEach(async () => {
     estaciones = new EstacionesService(
       new EstacionMemoryRepository(),
-      new BusEventosFalso(),
+      new PublicadorEventos(new BusEventosFalso()),
     );
     lectura = new DisponibilidadLecturaFalsa();
     servicio = new ServicioDisponibilidad(estaciones, lectura);
