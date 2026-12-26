@@ -57,7 +57,6 @@ git config core.hooksPath .githooks
 
 Un hook local se puede saltar con `--no-verify`, así que no sustituye a las comprobaciones del CI.
 
-
 ## 3. Flujo de trabajo
 
 1. **Un issue por cambio.** Abre un issue con la plantilla que corresponda (apartado 5) o elige uno existente. Un PR resuelve un único issue.
@@ -88,7 +87,6 @@ Los commits siguen el formato de *Conventional Commits*:
 - **Descripción:** en minúscula, sin punto final. Debe decir qué hace el commit, no cómo.
 - **Cuerpo:** opcional, separado por una línea en blanco. Explica el motivo del cambio cuando no es evidente.
 
-
 ### Tipos
 
 | Tipo | Cuándo usarlo | Ejemplo |
@@ -108,7 +106,7 @@ Usa el nombre de la parte que cambias:
 
 | Ámbito | Qué es |
 | --- | --- |
-| `pasarela`, `estaciones`, `proyectores` | Las tres apps de `apps/`. |
+| `pasarela`, `estaciones`, `proyectores`, `transportistas` | Las cuatro apps de `apps/`. |
 | `contracts`, `core`, `redis` | Librerías de `libs/`. |
 | `docker`, `infra`, `devcontainer` | Contenedores, `docker-compose` y entorno de desarrollo. |
 | `ci`, `cd`, `ai-review` | Workflows de GitHub Actions. |
@@ -151,7 +149,6 @@ El PR sigue la plantilla [`.github/PULL_REQUEST_TEMPLATE.md`](.github/PULL_REQUE
 - **Cómo lo he probado:** marca si hay tests unitarios nuevos o actualizados y si lo has probado a mano (`curl`, navegador, ficheros de `request/`). Si ninguna de ellas satisface las pruebas realizadas, se pueden adjuntar nuevas entradas.
 - **Notas para quien revise:** decisiones discutibles, alternativas descartadas y dudas.
 
-
 ## 6. Comprobaciones antes de abrir el PR
 
 Estas son las comprobaciones del CI (`.github/workflows/ci.yml`). Pásalas en local antes de subir:
@@ -161,7 +158,7 @@ Estas son las comprobaciones del CI (`.github/workflows/ci.yml`). Pásalas en lo
 | `lint` | `npm run lint` y `npm run typecheck` | ESLint + Prettier y tipos de TypeScript. `npm run lint:fix` corrige lo que pueda. |
 | `test-unit` | `npm run test:cov` y `npm run test:e2e` | Tests unitarios con cobertura y tests e2e. Para solo los unitarios: `npm test`. |
 | `test-integration` | `npm run infra:up` y `npm run test:integration` | Tests contra Redis y PostgreSQL/PostGIS reales (necesita Docker). |
-| `build` | `npm run build` | Compila `pasarela`, `estaciones` y `proyectores` en `dist/`. |
+| `build` | `npm run build` | Compila `pasarela`, `estaciones`, `proyectores` y `transportistas` en `dist/`. |
 
 El CI ejecuta además `quality` (SonarQube Cloud, informativo) y `smoke` (entorno completo con Docker Compose). Detalles en el [README](README.md#integración-y-entrega-continua).
 
@@ -175,3 +172,45 @@ El CI ejecuta además `quality` (SonarQube Cloud, informativo) y `smoke` (entorn
 Los cambios se fusionan con un commit de fusión (*Merge pull request*), así que no hace falta que reescribas el historial de tu rama. Si la revisión pide cambios, súbelos como commits nuevos a la misma rama.
 
 Los PR desde un fork se revisan igual, pero algunos jobs informativos (como `quality`) no se ejecutan porque los forks no tienen acceso a los secretos del repositorio.
+
+## 8. Diseño del frontend
+
+Se aplica a las vistas de `apps/transportistas`.
+
+### Procedimiento para cada vista nueva
+
+1. **Reutiliza antes de crear:** la plantilla `layout.hbs`, los parciales de `views/partials/` y los componentes de DaisyUI.
+2. **Escribe primero el HTML**, semántico y sin estilos: un solo `<h1>`, los títulos en orden y `<button>`, `<nav>`, `<label>`… en lugar de `<div>` genéricos.
+3. **Dale estilo empezando por el móvil** y añade después los cambios para escritorio (desde 1024 px).
+4. **Valida la accesibilidad** con la lista siguiente.
+5. **Anótalo en el PR**, en «Cómo lo he probado»: qué has validado, con qué herramienta y una captura en móvil y en escritorio.
+
+### Validación de accesibilidad
+
+El objetivo es WCAG 2.2, nivel AA. En cada vista nueva o modificada:
+
+- [ ] **HTML:** el [validador del W3C](https://validator.w3.org/#validate_by_input) no da errores. Pega el código fuente que ves en el navegador, no el fichero `.hbs`. Si el servicio está caído, indícalo en el PR y pásalo antes de fusionar.
+- [ ] **Revisión automática:** axe DevTools, WAVE o Lighthouse no dan errores, en móvil y en escritorio.
+- [ ] **Teclado:** se llega a todo con el tabulador, en un orden lógico y con el foco siempre visible.
+- [ ] **Contraste:** al menos 4,5:1 en los textos y 3:1 en textos grandes, iconos y bordes de controles ([comprobador](https://webaim.org/resources/contrastchecker/)).
+- [ ] **Móvil:** a 390 px de ancho no hay desplazamiento horizontal.
+
+Las herramientas automáticas solo detectan una parte de los problemas, así que no sustituyen a la prueba con teclado.
+
+### Convenciones de estilo
+
+- **Colores:** solo los del tema `ciclohub`, definido en `styles/tailwind.css`. No escribas códigos de color en las vistas ni en Sass.
+
+  | Color | Uso |
+  | --- | --- |
+  | `primary` (petróleo) | Textos, botones y pie. |
+  | `base-200` (menta) | Fondo de la cabecera y de la portada. |
+  | `secondary` (amarillo) | Franjas destacadas. |
+  | `accent` (coral) | Dibujos y detalles, nunca textos pequeños. |
+  | `success`, `warning`, `error`, `info` | Avisos, siempre acompañados de un texto. |
+
+- **Letras:** Gabarito para los títulos y Figtree para el resto, servidas desde `public/fonts/`.
+- **Tailwind y Sass:** Tailwind y DaisyUI para la disposición, los espacios y los componentes; Sass (`styles/modules/`) para lo que no se resuelve con utilidades. No cambies la misma propiedad de un elemento desde los dos sitios.
+- **CSS generado:** `public/css/` lo crea `npm run css:build`. No se edita ni se sube al repositorio.
+- **Imágenes:** ilustraciones en SVG con la misma paleta, en `public/img/`. Llevan un `alt` que las describa, o `alt=""` si son decorativas.
+- **Textos:** cercanos, de tú y con frases cortas. Los mensajes dicen qué ha pasado y qué se puede hacer: «Aún no llevas ninguna bici. Recoge una en cualquiera de tus estaciones», en vez de «No hay registros».
