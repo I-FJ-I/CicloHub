@@ -11,6 +11,9 @@ export const ESTACIONES_PATTERNS = {
   LISTAR: 'estaciones.listar',
   OBTENER: 'estaciones.obtener',
   DISPONIBILIDAD: 'estaciones.disponibilidad',
+  ALTA_BICICLETA: 'estaciones.alta-bicicleta',
+  LISTAR_BICICLETAS: 'estaciones.listar-bicicletas',
+  OBTENER_BICICLETA: 'estaciones.obtener-bicicleta',
 } as const;
 
 export const PLANES = ['BASICO', 'PREMIUM'] as const;

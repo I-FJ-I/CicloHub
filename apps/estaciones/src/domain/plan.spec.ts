@@ -8,4 +8,12 @@ describe('PoliticaPlan', () => {
   it('el plan Premium no tiene máximo (null)', () => {
     expect(PoliticaPlan.maximoEstaciones('PREMIUM')).toBeNull();
   });
+
+  it('el máximo de bicicletas del plan Básico es 100', () => {
+    expect(PoliticaPlan.maximoBicicletas('BASICO')).toBe(100);
+  });
+
+  it('el plan Premium no tiene máximo de bicicletas (null)', () => {
+    expect(PoliticaPlan.maximoBicicletas('PREMIUM')).toBeNull();
+  });
 });
