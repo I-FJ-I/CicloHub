@@ -77,10 +77,11 @@ describe('EstacionesService.altaEstacion', () => {
 
   it('plan Básico: rechaza la undécima estación y no la guarda', async () => {
     await darDeAlta(10);
-
     const r = await servicio.altaEstacion(cmd());
 
-    expect(!r.ok && r.error).toBeInstanceOf(LimitePlanAlcanzadoError);
+    expect(!r.ok && r.error).toEqual(
+      new LimitePlanAlcanzadoError('BASICO', 10),
+    );
     expect(await repositorio.contarPorGestor(gestorMurcia())).toBe(10);
   });
 
@@ -100,13 +101,38 @@ describe('EstacionesService.altaEstacion', () => {
     expect(r.ok).toBe(true);
   });
 
-  it('con datos inválidos no consulta el repositorio', async () => {
+  it('11 altas simultáneas del plan Básico: 10 correctas y 1 LIMITE_PLAN_ALCANZADO', async () => {
+    const resultados = await Promise.all(
+      Array.from({ length: 11 }, () => servicio.altaEstacion(cmd())),
+    );
+
+    expect(resultados.filter((r) => r.ok)).toHaveLength(10);
+    expect(resultados.flatMap((r) => (r.ok ? [] : [r.error.codigo]))).toEqual([
+      'LIMITE_PLAN_ALCANZADO',
+    ]);
+    expect(busEventos.publicados).toHaveLength(10);
+  });
+
+  it('comprueba el límite y guarda con una sola llamada al repositorio', async () => {
+    const registrarAlta = jest.spyOn(repositorio, 'registrarAlta');
     const contar = jest.spyOn(repositorio, 'contarPorGestor');
+    const guardar = jest.spyOn(repositorio, 'guardar');
+
+    const r = await servicio.altaEstacion(cmd());
+
+    expect(registrarAlta).toHaveBeenCalledTimes(1);
+    expect(registrarAlta).toHaveBeenCalledWith(r.ok && r.value, 'BASICO');
+    expect(contar).not.toHaveBeenCalled();
+    expect(guardar).not.toHaveBeenCalled();
+  });
+
+  it('con datos inválidos no llama al repositorio', async () => {
+    const registrarAlta = jest.spyOn(repositorio, 'registrarAlta');
 
     const r = await servicio.altaEstacion(cmd({ lat: 100 }));
 
     expect(!r.ok && r.error).toBeInstanceOf(LatitudInvalidaError);
-    expect(contar).not.toHaveBeenCalled();
+    expect(registrarAlta).not.toHaveBeenCalled();
   });
 
   it('alta correcta: publica un estaciones.estacion.creada con sus datos', async () => {
