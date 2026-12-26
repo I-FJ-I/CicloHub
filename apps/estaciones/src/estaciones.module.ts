@@ -14,6 +14,7 @@ import { DisponibilidadLectura } from './domain/ports/disponibilidad-lectura.por
 import { DisponibilidadRedisLectura } from './infrastructure/persistence/disponibilidad.redis.lectura';
 import { DisponibilidadController } from './presentation/controllers/disponibilidad.controller';
 import { DataSource } from 'typeorm';
+import { EsquemaGestor } from './infrastructure/persistence/esquema-gestor';
 import { EstacionPgRepository } from './infrastructure/persistence/estacion.pg.repository';
 import { dataSourceProvider } from './infrastructure/persistence/data-source.provider';
 import { DATA_SOURCE, EVENTOS_CLIENT } from './infrastructure/config/tokens';
@@ -44,6 +45,7 @@ import { DATA_SOURCE, EVENTOS_CLIENT } from './infrastructure/config/tokens';
     ]),
   ],
   providers: [
+    EsquemaGestor,
     PublicadorEventos,
     { provide: EstacionRepository, useClass: EstacionPgRepository },
     { provide: BusEventosPort, useClass: KafkaEventBus },
