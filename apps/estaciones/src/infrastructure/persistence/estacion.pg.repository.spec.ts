@@ -5,6 +5,7 @@ import { GestorId } from '../../domain/value-objects/gestor-id';
 import { EstacionEntity } from './estacion.entity';
 import { EstacionMapper } from './estacion.mapper';
 import { EstacionPgRepository } from './estacion.pg.repository';
+import { Plan, PoliticaPlan } from '../../domain/plan';
 
 const MURCIA = '3f1c2a4b-5d6e-4f70-8a9b-0c1d2e3f4a5b';
 const ESQUEMA_MURCIA = '"g_3f1c2a4b5d6e4f708a9b0c1d2e3f4a5b"';
@@ -35,8 +36,13 @@ class RunnerFalso {
   rollbacks = 0;
   liberado = 0;
   fallaSiContiene?: string;
+  limites: { maximo: number | null }[] = [{ maximo: 10 }];
 
   manager = {
+    query: jest.fn().mockImplementation((sql: string) => {
+      this.sql.push(sql);
+      return Promise.resolve(this.limites);
+    }),
     save: jest.fn().mockResolvedValue(undefined),
     count: jest.fn().mockResolvedValue(3),
     find: jest.fn().mockResolvedValue([]),
@@ -219,6 +225,111 @@ describe('EstacionPgRepository (sin base de datos)', () => {
       await expect(
         repositorio.buscarPorId(gestor(), id.value),
       ).resolves.toBeNull();
+    });
+  });
+
+  describe('registrarAlta', () => {
+    const alta = async (
+      cambios: {
+        limites?: RunnerFalso['limites'];
+        actuales?: number;
+        plan?: Plan;
+      } = {},
+    ) => {
+      const { limites, actuales = 3, plan = 'BASICO' } = cambios;
+      // Llamada para dejar preparado el esquema
+      await repositorio.registrarAlta(estacion(), plan);
+      const runner = new RunnerFalso();
+      runner.manager.count.mockResolvedValue(actuales);
+      if (limites) runner.limites = limites;
+      proximo = runner;
+      return {
+        runner,
+        resultado: repositorio.registrarAlta(estacion(), plan),
+      };
+    };
+
+    const orden = (mock: jest.Mock): number => mock.mock.invocationCallOrder[0];
+
+    it('bloquea la fila, cuenta, guarda y confirma, en ese orden y en una sola transacción', async () => {
+      const { runner, resultado } = await alta();
+
+      await expect(resultado).resolves.toEqual({ guardada: true });
+      expect(runner.sql).toEqual([
+        `SET LOCAL search_path TO ${ESQUEMA_MURCIA}, public`,
+        'SELECT maximo FROM limites_plan WHERE recurso = $1 FOR UPDATE',
+      ]);
+      expect(runner.manager.query).toHaveBeenCalledWith(expect.any(String), [
+        'estaciones',
+      ]);
+      const pasos = [
+        runner.startTransaction,
+        runner.query,
+        runner.manager.query,
+        runner.manager.count,
+        runner.manager.save,
+        runner.commitTransaction,
+      ].map(orden);
+      expect(pasos).toEqual([...pasos].sort((a, b) => a - b));
+      expect(runner.commits).toBe(1);
+      expect(runner.liberado).toBe(1);
+    });
+
+    it('límite alcanzado: no guarda, devuelve el límite de la tabla y libera la conexión', async () => {
+      const { runner, resultado } = await alta({
+        limites: [{ maximo: 4 }],
+        actuales: 4,
+      });
+
+      await expect(resultado).resolves.toEqual({ guardada: false, limite: 4 });
+      expect(runner.manager.save).not.toHaveBeenCalled();
+      expect(runner.commits).toBe(1);
+      expect(runner.liberado).toBe(1);
+    });
+
+    it('sin límite (NULL): guarda sin contar', async () => {
+      const { runner, resultado } = await alta({
+        limites: [{ maximo: null }],
+        plan: 'PREMIUM',
+      });
+
+      await expect(resultado).resolves.toEqual({ guardada: true });
+      expect(runner.manager.count).not.toHaveBeenCalled();
+    });
+
+    it('sin fila de estaciones en limites_plan: error, revierte y no guarda', async () => {
+      const { runner, resultado } = await alta({ limites: [] });
+
+      await expect(resultado).rejects.toThrow('limites_plan');
+      expect(runner.manager.save).not.toHaveBeenCalled();
+      expect(runner.rollbacks).toBe(1);
+      expect(runner.liberado).toBe(1);
+    });
+
+    it.each<Plan>(['BASICO', 'PREMIUM'])(
+      'siembra el límite de PoliticaPlan para el plan %s',
+      async (plan) => {
+        await repositorio.registrarAlta(estacion(), plan);
+
+        expect(runners[0].query).toHaveBeenCalledWith(
+          expect.stringMatching(
+            /INSERT INTO .*limites_plan[^]*ON CONFLICT DO NOTHING/,
+          ),
+          ['estaciones', PoliticaPlan.maximoEstaciones(plan)],
+        );
+      },
+    );
+
+    it('una lectura previa crea la tabla sin sembrar; la primera alta siembra', async () => {
+      const siembras = () =>
+        ddl().filter((r) => r.sql.some((s) => s.includes('INSERT INTO')));
+
+      await repositorio.contarPorGestor(gestor());
+      expect(siembras()).toHaveLength(0);
+
+      await repositorio.registrarAlta(estacion(), 'BASICO');
+      await repositorio.registrarAlta(estacion(), 'BASICO');
+      expect(siembras()).toHaveLength(1);
     });
   });
 });
