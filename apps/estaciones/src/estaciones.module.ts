@@ -1,6 +1,7 @@
 import { Inject, Module, OnApplicationShutdown } from '@nestjs/common';
 import { type ClienteRedis, REDIS, redisProvider } from '@app/redis';
 import { EstacionesService } from './application/services/servicio-estaciones';
+import { PublicadorEventos } from './application/services/publicador-eventos';
 import { IServicioEstaciones } from './domain/ports/servicio-estaciones.port';
 import { EstacionRepository } from './domain/repositories/estacion.repository';
 import { EstacionesController } from './presentation/controllers/estaciones.controller';
@@ -43,6 +44,7 @@ import { DATA_SOURCE, EVENTOS_CLIENT } from './infrastructure/config/tokens';
     ]),
   ],
   providers: [
+    PublicadorEventos,
     { provide: EstacionRepository, useClass: EstacionPgRepository },
     { provide: BusEventosPort, useClass: KafkaEventBus },
     { provide: IServicioEstaciones, useClass: EstacionesService },

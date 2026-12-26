@@ -7,6 +7,7 @@ import {
 } from '../../domain/errores';
 import { GestorId } from '../../domain/value-objects/gestor-id';
 import { EstacionMemoryRepository } from '../../infrastructure/persistence/estacion.memory.repository';
+import { PublicadorEventos } from './publicador-eventos';
 import { EstacionesService } from './servicio-estaciones';
 import { AltaEstacionCmd } from '../../domain/ports/servicio-estaciones.port';
 import { BusEventosPort } from '../../domain/ports/bus-eventos.port';
@@ -47,7 +48,10 @@ describe('EstacionesService.altaEstacion', () => {
   beforeEach(() => {
     repositorio = new EstacionMemoryRepository();
     busEventos = new BusEventosFalso();
-    servicio = new EstacionesService(repositorio, busEventos);
+    servicio = new EstacionesService(
+      repositorio,
+      new PublicadorEventos(busEventos),
+    );
   });
 
   const darDeAlta = async (
@@ -183,7 +187,7 @@ describe('EstacionesService · consultas', () => {
   beforeEach(() => {
     servicio = new EstacionesService(
       new EstacionMemoryRepository(),
-      new BusEventosFalso(),
+      new PublicadorEventos(new BusEventosFalso()),
     );
   });
 

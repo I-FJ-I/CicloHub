@@ -3,6 +3,7 @@ import {
   CODIGO_LIMITE_PLAN,
 } from '@app/messaging-contracts';
 import type { DarDeAltaEstacionComando } from '@app/messaging-contracts';
+import { PublicadorEventos } from '../../application/services/publicador-eventos';
 import { EstacionesService } from '../../application/services/servicio-estaciones';
 import { EstacionMemoryRepository } from '../../infrastructure/persistence/estacion.memory.repository';
 import { EstacionesController } from './estaciones.controller';
@@ -37,7 +38,10 @@ describe('EstacionesController', () => {
   beforeEach(() => {
     busEventos = new BusEventosFalso();
     controller = new EstacionesController(
-      new EstacionesService(new EstacionMemoryRepository(), busEventos),
+      new EstacionesService(
+        new EstacionMemoryRepository(),
+        new PublicadorEventos(busEventos),
+      ),
     );
   });
 
