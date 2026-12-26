@@ -8,6 +8,8 @@ import { EstacionPgRepository } from './estacion.pg.repository';
 import { nombreEsquema } from './nombre-esquema';
 import { existsSync, readFileSync } from 'node:fs';
 import { parseEnv } from 'node:util';
+import { setTimeout } from 'node:timers/promises';
+import { Plan } from '../../domain/plan';
 
 if (existsSync('.env')) {
   process.env = { ...parseEnv(readFileSync('.env', 'utf8')), ...process.env };
@@ -181,6 +183,97 @@ describe('EstacionPgRepository (integración)', () => {
       } finally {
         await otraConexion.destroy();
       }
+    });
+  });
+
+  describe('registrarAlta', () => {
+    const altas = (gestor: GestorId, n: number, plan: Plan = 'BASICO') =>
+      Promise.all(
+        Array.from({ length: n }, (_, i) =>
+          repositorio.registrarAlta(estacion(gestor, `E${i}`), plan),
+        ),
+      );
+
+    it('11 altas simultáneas del plan Básico: guarda 10 y rechaza 1', async () => {
+      const gestor = nuevoGestor();
+
+      const resultados = await altas(gestor, 11);
+
+      expect(resultados.filter((r) => r.guardada)).toHaveLength(10);
+      expect(resultados.filter((r) => !r.guardada)).toEqual([
+        { guardada: false, limite: 10 },
+      ]);
+      expect(await repositorio.contarPorGestor(gestor)).toBe(10);
+    });
+
+    it('dos gestores a la vez: cada uno llega a su propio límite', async () => {
+      const murcia = nuevoGestor();
+      const cartagena = nuevoGestor();
+
+      await Promise.all([altas(murcia, 11), altas(cartagena, 11)]);
+
+      expect(await repositorio.contarPorGestor(murcia)).toBe(10);
+      expect(await repositorio.contarPorGestor(cartagena)).toBe(10);
+    });
+
+    it('un gestor con la transacción abierta no bloquea a otro', async () => {
+      // true si la promesa termina antes de ms. Si no, el test falla, de esta
+      // manera no se queda bloqueado.
+      const terminaEn = (promesa: Promise<unknown>, ms: number) =>
+        Promise.race([
+          promesa.then(() => true),
+          setTimeout(ms, false, { ref: false }),
+        ]);
+
+      const murcia = nuevoGestor();
+      const cartagena = nuevoGestor();
+      await altas(murcia, 1);
+      const runner = dataSource.createQueryRunner();
+      await runner.connect();
+      await runner.startTransaction();
+      let deMurcia: Promise<unknown> = Promise.resolve();
+      try {
+        await runner.query(
+          `SELECT maximo FROM ${nombreEsquema(murcia)}.limites_plan
+            WHERE recurso = 'estaciones' FOR UPDATE`,
+        );
+
+        // Otra alta del mismo gestor espera: el bloqueo está puesto
+        deMurcia = altas(murcia, 1);
+        expect(await terminaEn(deMurcia, 300)).toBe(false);
+        // La de otro gestor termina con esa transacción todavía abierta
+        expect(await terminaEn(altas(cartagena, 1), 3000)).toBe(true);
+      } finally {
+        await runner.commitTransaction();
+        await runner.release();
+      }
+
+      await deMurcia;
+      expect(await repositorio.contarPorGestor(murcia)).toBe(2);
+      expect(await repositorio.contarPorGestor(cartagena)).toBe(1);
+    });
+
+    it('plan Premium: 11 altas simultáneas, todas guardadas', async () => {
+      const gestor = nuevoGestor();
+      await altas(gestor, 11, 'PREMIUM');
+      expect(await repositorio.contarPorGestor(gestor)).toBe(11);
+    });
+
+    it('esquema anterior sin limites_plan: se crea y cuenta lo ya guardado', async () => {
+      const gestor = nuevoGestor();
+      // Se da de alta una estación y se borra la tabla para simular
+      // el esquema anterior
+      await repositorio.guardar(estacion(gestor, 'Antigua'));
+      await dataSource.query(
+        `DROP TABLE ${nombreEsquema(gestor)}.limites_plan`,
+      );
+
+      // Simula reiniciar el repositorio e intenta dar de alta
+      // 10 nuevas estaciones.
+      repositorio = new EstacionPgRepository(dataSource);
+      const resultados = await altas(gestor, 10);
+      expect(resultados.filter((r) => r.guardada)).toHaveLength(9);
+      expect(await repositorio.contarPorGestor(gestor)).toBe(10);
     });
   });
 });

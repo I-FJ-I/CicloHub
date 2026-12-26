@@ -2,6 +2,7 @@ import { Estacion } from '../../domain/aggregates/estacion';
 import { EstacionId } from '../../domain/value-objects/estacion-id';
 import { GestorId } from '../../domain/value-objects/gestor-id';
 import { EstacionMemoryRepository } from './estacion.memory.repository';
+import { Plan } from '../../domain/plan';
 
 const MURCIA = '3f1c2a4b-5d6e-4f70-8a9b-0c1d2e3f4a5b';
 const CARTAGENA = '7a8b9c0d-1e2f-4a3b-9c4d-5e6f7a8b9c0d';
@@ -75,6 +76,46 @@ describe('EstacionMemoryRepository', () => {
       await expect(
         repositorio.buscarPorId(gestor(MURCIA), idDe(c.id.id)),
       ).resolves.toBeNull();
+    });
+  });
+
+  describe('guardarConLimite', () => {
+    const altas = async (n: number, plan: Plan): Promise<void> => {
+      for (let i = 0; i < n; i += 1) {
+        await repositorio.registrarAlta(estacion(MURCIA, `E${i}`), plan);
+      }
+    };
+
+    it('plan Básico: guarda 10 y rechaza la undécima con el límite', async () => {
+      await altas(10, 'BASICO');
+
+      await expect(
+        repositorio.registrarAlta(estacion(MURCIA, 'Once'), 'BASICO'),
+      ).resolves.toEqual({ guardada: false, limite: 10 });
+      expect(await repositorio.contarPorGestor(gestor(MURCIA))).toBe(10);
+    });
+
+    it('plan Premium: guarda más de 10', async () => {
+      await altas(11, 'PREMIUM');
+
+      expect(await repositorio.contarPorGestor(gestor(MURCIA))).toBe(11);
+    });
+
+    // Test temporal hasta que se impelemente la actualización del límite.
+    it('el límite se fija en la primera alta y no cambia con el plan', async () => {
+      await altas(10, 'BASICO');
+
+      await expect(
+        repositorio.registrarAlta(estacion(MURCIA, 'Once'), 'PREMIUM'),
+      ).resolves.toEqual({ guardada: false, limite: 10 });
+    });
+
+    it('cada gestor tiene su propio límite', async () => {
+      await altas(10, 'BASICO');
+
+      await expect(
+        repositorio.registrarAlta(estacion(CARTAGENA, 'Una'), 'BASICO'),
+      ).resolves.toEqual({ guardada: true });
     });
   });
 });

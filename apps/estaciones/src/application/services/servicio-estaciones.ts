@@ -8,7 +8,6 @@ import {
   LimitePlanAlcanzadoError,
 } from '../../domain/errores';
 import { Estacion } from '../../domain/aggregates/estacion';
-import { LIMITE_ESTACIONES_PLAN_BASICO, PoliticaPlan } from '../../domain/plan';
 import { EstacionRepository } from '../../domain/repositories/estacion.repository';
 import { EstacionId } from '../../domain/value-objects/estacion-id';
 import { GestorId } from '../../domain/value-objects/gestor-id';
@@ -38,16 +37,11 @@ export class EstacionesService implements IServicioEstaciones {
       return estacion;
     }
 
-    const actuales = await this.repositorio.contarPorGestor(
-      estacion.value.gestorId,
-    );
-    if (!PoliticaPlan.permiteNuevaEstacion(cmd.plan, actuales)) {
-      return err(
-        new LimitePlanAlcanzadoError(cmd.plan, LIMITE_ESTACIONES_PLAN_BASICO),
-      );
+    const alta = await this.repositorio.registrarAlta(estacion.value, cmd.plan);
+    if (!alta.guardada) {
+      return err(new LimitePlanAlcanzadoError(cmd.plan, alta.limite));
     }
 
-    await this.repositorio.guardar(estacion.value);
     await this.publicarEventos(estacion.value);
     return ok(estacion.value);
   }
