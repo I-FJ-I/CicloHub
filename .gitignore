@@ -229,4 +229,4 @@ $RECYCLE.BIN/
 
 # App transportistas: CSS generado y datos de json-server
 apps/transportistas/src/presentation/public/css/
-apps/transportistas/datos/db.json
+apps/transportistas/data/db.json
