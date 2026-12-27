@@ -90,8 +90,128 @@ export class DisponibilidadNoCalculadaError implements DomainError {
   }
 }
 
+// ---- Bicicletas ----
+
+export class BicicletaIdInvalidoError implements DomainError {
+  readonly codigo = 'BICICLETA_ID_INVALIDO';
+  readonly mensaje: string;
+
+  constructor(id: string) {
+    this.mensaje = `El identificador de la bicicleta debe ser un UUID v4: ${id}`;
+  }
+}
+
+// Mismo error si no existe o si es de otro gestor: no se revela que existe
+export class BicicletaNoEncontradaError implements DomainError {
+  readonly codigo = 'BICICLETA_NO_ENCONTRADA';
+  readonly mensaje: string;
+
+  constructor(id: string) {
+    this.mensaje = `No existe la bicicleta ${id}`;
+  }
+}
+
+export class CodigoBicicletaVacioError implements DomainError {
+  readonly codigo = 'CODIGO_BICICLETA_VACIO';
+  readonly mensaje = 'El código de la bicicleta no puede estar vacío';
+}
+
+export class CodigoBicicletaDemasiadoLargoError implements DomainError {
+  readonly codigo = 'CODIGO_BICICLETA_DEMASIADO_LARGO';
+  readonly mensaje: string;
+
+  constructor(longitud: number, longitudMaxima: number) {
+    this.mensaje = `El código de la bicicleta tiene ${longitud} caracteres y el máximo es ${longitudMaxima}`;
+  }
+}
+
+export class CodigoBicicletaCaracteresInvalidosError implements DomainError {
+  readonly codigo = 'CODIGO_BICICLETA_CARACTERES_INVALIDOS';
+  readonly mensaje: string;
+
+  constructor(codigo: string) {
+    this.mensaje = `El código de la bicicleta solo admite letras sin tilde, números y guiones: ${codigo}`;
+  }
+}
+
+export class CodigoBicicletaRepetidoError implements DomainError {
+  readonly codigo = 'CODIGO_BICICLETA_REPETIDO';
+  readonly mensaje: string;
+
+  constructor(codigo: string) {
+    this.mensaje = `Ya existe una bicicleta con el código ${codigo}`;
+  }
+}
+
+export class ModeloBicicletaVacioError implements DomainError {
+  readonly codigo = 'MODELO_BICICLETA_VACIO';
+  readonly mensaje = 'El modelo de la bicicleta no puede estar vacío';
+}
+
+export class ModeloBicicletaDemasiadoLargoError implements DomainError {
+  readonly codigo = 'MODELO_BICICLETA_DEMASIADO_LARGO';
+  readonly mensaje: string;
+
+  constructor(longitud: number, longitudMaxima: number) {
+    this.mensaje = `El modelo de la bicicleta tiene ${longitud} caracteres y el máximo es ${longitudMaxima}`;
+  }
+}
+
+export class EstadoBicicletaInvalidoError implements DomainError {
+  readonly codigo = 'ESTADO_BICICLETA_INVALIDO';
+  readonly mensaje: string;
+
+  constructor(estado: string) {
+    this.mensaje = `El estado de la bicicleta no es válido: ${estado}`;
+  }
+}
+
+export class LimiteBicicletasAlcanzadoError implements DomainError {
+  readonly codigo = 'LIMITE_BICICLETAS_ALCANZADO';
+  readonly mensaje: string;
+
+  constructor(limite: number) {
+    this.mensaje = `El plan del gestor permite como máximo ${limite} bicicletas`;
+  }
+}
+
+export class EstacionSinHuecosError implements DomainError {
+  readonly codigo = 'ESTACION_SIN_HUECOS';
+  readonly mensaje: string;
+
+  constructor(estacionId: string) {
+    this.mensaje = `La estación ${estacionId} no tiene huecos libres`;
+  }
+}
+
 export type ErrorNombreEstacion =
   NombreEstacionVacioError | NombreEstacionDemasiadoLargoError;
+
+export type ErrorCodigoBicicleta =
+  | CodigoBicicletaVacioError
+  | CodigoBicicletaDemasiadoLargoError
+  | CodigoBicicletaCaracteresInvalidosError;
+
+export type ErrorModeloBicicleta =
+  ModeloBicicletaVacioError | ModeloBicicletaDemasiadoLargoError;
+
+export type ErrorCrearBicicleta =
+  | GestorIdInvalidoError
+  | ErrorCodigoBicicleta
+  | ErrorModeloBicicleta
+  | EstacionIdInvalidoError;
+
+// Reglas que dependen de lo que ya hay guardado
+export type ErrorReglasAltaBicicleta =
+  | EstacionNoEncontradaError
+  | CodigoBicicletaRepetidoError
+  | LimiteBicicletasAlcanzadoError
+  | EstacionSinHuecosError;
+
+export type ErrorAltaBicicleta = ErrorCrearBicicleta | ErrorReglasAltaBicicleta;
+
+export type ErrorObtenerBicicleta =
+  GestorIdInvalidoError | BicicletaIdInvalidoError | BicicletaNoEncontradaError;
 
 export type ErrorCoordenadas = LatitudInvalidaError | LongitudInvalidaError;
 

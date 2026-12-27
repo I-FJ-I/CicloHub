@@ -139,13 +139,13 @@ describe('EstacionesService.altaEstacion', () => {
     expect(registrarAlta).not.toHaveBeenCalled();
   });
 
-  it('alta correcta: publica un estaciones.estacion.creada con sus datos', async () => {
+  it('alta correcta: publica un estaciones.estacion.alta con sus datos', async () => {
     const r = await servicio.altaEstacion(cmd());
     if (!r.ok) throw new Error('alta fallida');
 
     expect(busEventos.publicados).toHaveLength(1);
     const [publicado] = busEventos.publicados;
-    expect(publicado.nombre).toBe('estaciones.estacion.creada');
+    expect(publicado.nombre).toBe('estaciones.estacion.alta');
     expect(publicado.payload).toMatchObject({
       estacionId: r.value.id.id,
       gestorId: MURCIA,
