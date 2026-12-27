@@ -42,15 +42,14 @@ export interface EstacionContrato {
   lon: number;
 }
 
-export type EstacionCreada = EstacionContrato;
-
 export interface ErrorContrato {
   codigo: string;
   mensaje: string;
 }
 
 export type AltaEstacionRespuesta =
-  { ok: true; estacion: EstacionCreada } | { ok: false; error: ErrorContrato };
+  | { ok: true; estacion: EstacionContrato }
+  | { ok: false; error: ErrorContrato };
 
 // ---- Consultas (petición-respuesta, solo lectura) ----
 // gestorId viaja en la consulta hasta que la pasarela lo saque del JWT.

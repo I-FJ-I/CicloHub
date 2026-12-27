@@ -24,7 +24,6 @@ import {
 import {
   type EstadoSalud,
   type EstacionContrato,
-  type EstacionCreada,
   type ErrorContrato,
   type DisponibilidadContrato,
   CODIGO_DISPONIBILIDAD_NO_CALCULADA,
@@ -183,7 +182,7 @@ export class EstacionesController {
       'LIMITE_PLAN_ALCANZADO: el plan del gestor no admite más estaciones',
     type: ErrorHttpDto,
   })
-  async alta(@Body() dto: AltaEstacionDto): Promise<EstacionCreada> {
+  async alta(@Body() dto: AltaEstacionDto): Promise<EstacionContrato> {
     const respuesta = await pedir(this.estaciones.alta(dto));
     if (!respuesta.ok) throw aExcepcionHttp(respuesta.error);
     return respuesta.estacion;
