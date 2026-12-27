@@ -3,8 +3,8 @@ import { TransportistasMemoryRepository } from '../../infrastructure/persistence
 import {
   ContrasenaCortaError,
   CredencialesInvalidasError,
-  EmailInvalidoError,
-  NombreInvalidoError,
+  EmailFormatoInvalidoError,
+  NombreTransportistaVacioError,
   EmailYaRegistradoError,
 } from '../../domain/errores';
 import { AuthService } from './servicio-auth';
@@ -96,8 +96,10 @@ describe('AuthService', () => {
         contrasena: 'corta',
       });
 
-      expect(!r.ok && r.error.nombre).toBeInstanceOf(NombreInvalidoError);
-      expect(!r.ok && r.error.email).toBeInstanceOf(EmailInvalidoError);
+      expect(!r.ok && r.error.nombre).toBeInstanceOf(
+        NombreTransportistaVacioError,
+      );
+      expect(!r.ok && r.error.email).toBeInstanceOf(EmailFormatoInvalidoError);
       expect(!r.ok && r.error.contrasena).toBeInstanceOf(ContrasenaCortaError);
       expect(repositorio.filas).toHaveLength(0);
     });

@@ -1,7 +1,9 @@
 import { err, ok, Result, ValueObject } from '@app/core';
-import { NombreInvalidoError } from '../errores';
+import {
+  NombreTransportistaDemasiadoLargoError,
+  NombreTransportistaVacioError,
+} from '../errores';
 
-export const LONGITUD_MINIMA_NOMBRE = 1;
 export const LONGITUD_MAXIMA_NOMBRE = 100;
 
 interface NombreTransportistaProps {
@@ -19,14 +21,20 @@ export class NombreTransportista extends ValueObject<NombreTransportistaProps> {
 
   static crear(
     valor: string,
-  ): Result<NombreTransportista, NombreInvalidoError> {
+  ): Result<
+    NombreTransportista,
+    NombreTransportistaVacioError | NombreTransportistaDemasiadoLargoError
+  > {
     const nombre = typeof valor === 'string' ? valor.trim() : '';
+    if (!nombre) return err(new NombreTransportistaVacioError());
     const longitud = Array.from(nombre).length;
-    if (
-      longitud < LONGITUD_MINIMA_NOMBRE ||
-      longitud > LONGITUD_MAXIMA_NOMBRE
-    ) {
-      return err(new NombreInvalidoError());
+    if (longitud > LONGITUD_MAXIMA_NOMBRE) {
+      return err(
+        new NombreTransportistaDemasiadoLargoError(
+          longitud,
+          LONGITUD_MAXIMA_NOMBRE,
+        ),
+      );
     }
     return ok(new NombreTransportista({ valor: nombre }));
   }

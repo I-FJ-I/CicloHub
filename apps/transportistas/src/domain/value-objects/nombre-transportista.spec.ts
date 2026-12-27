@@ -1,4 +1,7 @@
-import { NombreInvalidoError } from '../errores';
+import {
+  NombreTransportistaDemasiadoLargoError,
+  NombreTransportistaVacioError,
+} from '../errores';
 import {
   LONGITUD_MAXIMA_NOMBRE,
   NombreTransportista,
@@ -36,19 +39,21 @@ describe('NombreTransportista', () => {
 
   it('rechaza 101 caracteres', () => {
     const r = NombreTransportista.crear('a'.repeat(LONGITUD_MAXIMA_NOMBRE + 1));
-    expect(!r.ok && r.error).toBeInstanceOf(NombreInvalidoError);
+    expect(!r.ok && r.error).toBeInstanceOf(
+      NombreTransportistaDemasiadoLargoError,
+    );
   });
 
   it.each(['', '   '])('rechaza el nombre vacío «%s»', (valor) => {
     const r = NombreTransportista.crear(valor);
-    expect(!r.ok && r.error).toBeInstanceOf(NombreInvalidoError);
+    expect(!r.ok && r.error).toBeInstanceOf(NombreTransportistaVacioError);
   });
 
   it.each([undefined, null, 42])(
     'rechaza un valor que no es string (%s)',
     (valor) => {
       const r = NombreTransportista.crear(valor as unknown as string);
-      expect(!r.ok && r.error).toBeInstanceOf(NombreInvalidoError);
+      expect(!r.ok && r.error).toBeInstanceOf(NombreTransportistaVacioError);
     },
   );
 });

@@ -1,4 +1,7 @@
-import { EmailInvalidoError } from '../errores';
+import {
+  EmailFormatoInvalidoError,
+  EmailDemasiadoLargoError,
+} from '../errores';
 import { Email, LONGITUD_MAXIMA_EMAIL } from './email';
 
 describe('Email', () => {
@@ -28,20 +31,23 @@ describe('Email', () => {
     'jesus@@ejemplo.com',
   ])('rechaza «%s»', (valor) => {
     const r = Email.crear(valor);
-    expect(!r.ok && r.error).toBeInstanceOf(EmailInvalidoError);
+    expect(!r.ok && r.error).toBeInstanceOf(EmailFormatoInvalidoError);
   });
 
-  it('rechaza un email de más de 254 caracteres', () => {
-    const largo = `${'a'.repeat(LONGITUD_MAXIMA_EMAIL)}@ejemplo.com`;
-    const r = Email.crear(largo);
-    expect(!r.ok && r.error).toBeInstanceOf(EmailInvalidoError);
+  it('acepta un email de 254 caracteres y rechaza uno de 255', () => {
+    const conLongitud = (n: number) =>
+      `${'a'.repeat(n - '@ejemplo.com'.length)}@ejemplo.com`;
+    const justo = Email.crear(conLongitud(LONGITUD_MAXIMA_EMAIL));
+    const largo = Email.crear(conLongitud(LONGITUD_MAXIMA_EMAIL + 1));
+    expect(justo.ok).toBe(true);
+    expect(!largo.ok && largo.error).toBeInstanceOf(EmailDemasiadoLargoError);
   });
 
   it.each([undefined, null, 42])(
     'rechaza un valor que no es string (%s)',
     (valor) => {
       const r = Email.crear(valor as unknown as string);
-      expect(!r.ok && r.error).toBeInstanceOf(EmailInvalidoError);
+      expect(!r.ok && r.error).toBeInstanceOf(EmailFormatoInvalidoError);
     },
   );
 });

@@ -1,13 +1,26 @@
 import { DomainError } from '@app/core';
 
-export class NombreInvalidoError implements DomainError {
-  readonly codigo = 'NOMBRE_INVALIDO';
-  readonly mensaje = 'Escribe tu nombre completo, de 1 a 100 caracteres.';
+export class NombreTransportistaVacioError implements DomainError {
+  readonly codigo = 'NOMBRE_VACIO';
+  readonly mensaje = 'Escribe tu nombre.';
 }
-
-export class EmailInvalidoError implements DomainError {
-  readonly codigo = 'EMAIL_INVALIDO';
+export class NombreTransportistaDemasiadoLargoError implements DomainError {
+  readonly codigo = 'NOMBRE_DEMASIADO_LARGO';
+  readonly mensaje: string;
+  constructor(longitud: number, longitudMaxima: number) {
+    this.mensaje = `El nombre tiene ${longitud} caracteres y el máximo es ${longitudMaxima}. Acórtalo.`;
+  }
+}
+export class EmailFormatoInvalidoError implements DomainError {
+  readonly codigo = 'EMAIL_FORMATO_INVALIDO';
   readonly mensaje = 'Escribe un email válido, por ejemplo jesus@ejemplo.com.';
+}
+export class EmailDemasiadoLargoError implements DomainError {
+  readonly codigo = 'EMAIL_DEMASIADO_LARGO';
+  readonly mensaje: string;
+  constructor(longitud: number, longitudMaxima: number) {
+    this.mensaje = `El email tiene ${longitud} caracteres y el máximo es ${longitudMaxima}. Usa otro más corto.`;
+  }
 }
 
 export class ContrasenaCortaError implements DomainError {
