@@ -6,7 +6,7 @@ export const LONGITUD_MAXIMA_EMAIL = 254;
 
 // Validación sencilla del formato de un email. No garantiza
 // que el correo exista.
-const FORMATO_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const FORMATO_EMAIL = /^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/;
 
 interface EmailProps {
   valor: string;
