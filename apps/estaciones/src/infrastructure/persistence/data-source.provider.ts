@@ -1,6 +1,7 @@
 import { Logger, type FactoryProvider } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 import { DATA_SOURCE } from '../config/tokens';
+import { BicicletaEntity } from './bicicleta.entity';
 import { EstacionEntity } from './estacion.entity';
 
 export interface OpcionesConexion {
@@ -46,7 +47,7 @@ export const crearDataSource = async (
   const dataSource = new DataSource({
     type: 'postgres',
     ...opciones,
-    entities: [EstacionEntity],
+    entities: [EstacionEntity, BicicletaEntity],
     synchronize: false,
   });
   Logger.log('Conectando con PostgreSQL', 'DataSource');

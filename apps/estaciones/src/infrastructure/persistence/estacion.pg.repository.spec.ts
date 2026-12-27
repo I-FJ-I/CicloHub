@@ -117,6 +117,9 @@ describe('EstacionPgRepository (sin base de datos)', () => {
       );
       expect(sql).toContain('geography(Point, 4326)');
       expect(sql).toContain('USING GIST (ubicacion)');
+      expect(sql).toContain(
+        `CREATE TABLE IF NOT EXISTS ${ESQUEMA_MURCIA}.bicicletas`,
+      );
       expect(runners[0].commits).toBe(1);
     });
 
@@ -308,7 +311,7 @@ describe('EstacionPgRepository (sin base de datos)', () => {
     });
 
     it.each<Plan>(['BASICO', 'PREMIUM'])(
-      'siembra el límite de PoliticaPlan para el plan %s',
+      'siembra los dos límites de PoliticaPlan para el plan %s',
       async (plan) => {
         await repositorio.registrarAlta(estacion(), plan);
 
@@ -316,7 +319,12 @@ describe('EstacionPgRepository (sin base de datos)', () => {
           expect.stringMatching(
             /INSERT INTO .*limites_plan[^]*ON CONFLICT DO NOTHING/,
           ),
-          ['estaciones', PoliticaPlan.maximoEstaciones(plan)],
+          [
+            'estaciones',
+            PoliticaPlan.maximoEstaciones(plan),
+            'bicicletas',
+            PoliticaPlan.maximoBicicletas(plan),
+          ],
         );
       },
     );

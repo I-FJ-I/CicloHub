@@ -2,6 +2,7 @@ import { EntityManager } from 'typeorm';
 
 // Filas de limites_plan: una por recurso limitado
 export const RECURSO_ESTACIONES = 'estaciones';
+export const RECURSO_BICICLETAS = 'bicicletas';
 
 // Lee el máximo del recurso (null = sin límite) y deja la fila bloqueada hasta
 // el final de la transacción: las altas de un mismo gestor pasan de una en una.

@@ -5,6 +5,7 @@ import {
   dataSourceProvider,
   validarEntorno,
 } from './data-source.provider';
+import { BicicletaEntity } from './bicicleta.entity';
 import { EstacionEntity } from './estacion.entity';
 
 // Solo se mockea el DataSource.
@@ -62,7 +63,7 @@ describe('validarEntorno', () => {
 });
 
 describe('crearDataSource', () => {
-  it('configura PostgreSQL sin synchronize y con la entidad', async () => {
+  it('configura PostgreSQL sin synchronize y con las entidades', async () => {
     const opciones = {
       host: 'host',
       port: 5432,
@@ -76,7 +77,7 @@ describe('crearDataSource', () => {
     expect(DataSource).toHaveBeenCalledWith({
       type: 'postgres',
       ...opciones,
-      entities: [EstacionEntity],
+      entities: [EstacionEntity, BicicletaEntity],
       synchronize: false,
     });
     expect(initialize).toHaveBeenCalledTimes(1);
