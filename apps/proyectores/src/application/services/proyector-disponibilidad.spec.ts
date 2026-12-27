@@ -1,4 +1,4 @@
-import type { EstacionCreadaEvento } from '@app/messaging-contracts';
+import type { EstacionAltaEvento } from '@app/messaging-contracts';
 import {
   DisponibilidadInicial,
   DisponibilidadRepository,
@@ -14,7 +14,7 @@ class DisponibilidadFalsa extends DisponibilidadRepository {
   }
 }
 
-const evento: EstacionCreadaEvento = {
+const evento: EstacionAltaEvento = {
   eventoId: '5c0e7a1e-2b3c-4d5e-8f90-a1b2c3d4e5f6',
   ocurridoEn: '2026-12-17T10:00:00.000Z',
   estacionId: '0b6f3a3e-6b8e-4f8b-9d1a-2f3c4d5e6f70',
@@ -32,7 +32,7 @@ describe('ProyectorDisponibilidad', () => {
   });
 
   it('inicializa la disponibilidad con el gestor, la estación y la capacidad del evento', async () => {
-    await proyector.estacionCreada(evento);
+    await proyector.estacionAlta(evento);
 
     expect(repositorio.inicializadas).toEqual([
       {
@@ -48,8 +48,6 @@ describe('ProyectorDisponibilidad', () => {
       .spyOn(repositorio, 'inicializar')
       .mockRejectedValue(new Error('redis caído'));
 
-    await expect(proyector.estacionCreada(evento)).rejects.toThrow(
-      'redis caído',
-    );
+    await expect(proyector.estacionAlta(evento)).rejects.toThrow('redis caído');
   });
 });

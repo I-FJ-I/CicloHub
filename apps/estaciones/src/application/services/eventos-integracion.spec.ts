@@ -6,12 +6,12 @@ const ESTACION = '0b6f3a3e-6b8e-4f8b-9d1a-2f3c4d5e6f70';
 const GESTOR = '3f1c2a4b-5d6e-4f70-8a9b-0c1d2e3f4a5b';
 
 describe('aEventoIntegracion', () => {
-  it('traduce el alta al contrato estaciones.estacion.creada', () => {
+  it('traduce el alta al contrato estaciones.estacion.alta', () => {
     const evento = new EstacionDadaDeAltaEvent(ESTACION, GESTOR, 20);
 
     const r = aEventoIntegracion(evento);
 
-    expect(r?.nombre).toBe('estaciones.estacion.creada');
+    expect(r?.nombre).toBe('estaciones.estacion.alta');
     expect(r?.payload).toMatchObject({
       estacionId: ESTACION,
       gestorId: GESTOR,
