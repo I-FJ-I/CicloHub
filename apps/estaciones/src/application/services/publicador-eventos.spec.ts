@@ -25,7 +25,7 @@ describe('PublicadorEventos', () => {
 
     expect(publish).toHaveBeenCalledTimes(1);
     expect(publish).toHaveBeenCalledWith(
-      'estaciones.estacion.creada',
+      'estaciones.estacion.alta',
       expect.objectContaining({ estacionId: ESTACION }),
     );
     expect(agregado.pullDomainEvents()).toHaveLength(0);

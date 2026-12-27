@@ -1,9 +1,9 @@
 import { KafkaRetriableException } from '@nestjs/microservices';
-import type { EstacionCreadaEvento } from '@app/messaging-contracts';
+import type { EstacionAltaEvento } from '@app/messaging-contracts';
 import { ProyectorDisponibilidad } from '../../application/services/proyector-disponibilidad';
 import { EventosEstacionesController } from './eventos-estaciones.controller';
 
-const evento: EstacionCreadaEvento = {
+const evento: EstacionAltaEvento = {
   eventoId: '5c0e7a1e-2b3c-4d5e-8f90-a1b2c3d4e5f6',
   ocurridoEn: '2026-12-17T10:00:00.000Z',
   estacionId: '0b6f3a3e-6b8e-4f8b-9d1a-2f3c4d5e6f70',
@@ -12,26 +12,24 @@ const evento: EstacionCreadaEvento = {
 };
 
 describe('EventosEstacionesController', () => {
-  const crear = (estacionCreada: jest.Mock) =>
+  const crear = (estacionAlta: jest.Mock) =>
     new EventosEstacionesController({
-      estacionCreada,
+      estacionAlta,
     } as unknown as ProyectorDisponibilidad);
 
-  it('estaciones.estacion.creada: delega en el proyector', async () => {
-    const estacionCreada = jest.fn().mockResolvedValue(undefined);
+  it('estaciones.estacion.alta: delega en el proyector', async () => {
+    const estacionAlta = jest.fn().mockResolvedValue(undefined);
 
-    await crear(estacionCreada).estacionCreada(evento);
+    await crear(estacionAlta).estacionAlta(evento);
 
-    expect(estacionCreada).toHaveBeenCalledWith(evento);
+    expect(estacionAlta).toHaveBeenCalledWith(evento);
   });
 
   it('si el proyector falla, lanza KafkaRetriableException para que Kafka reintente', async () => {
-    const estacionCreada = jest
-      .fn()
-      .mockRejectedValue(new Error('redis caído'));
+    const estacionAlta = jest.fn().mockRejectedValue(new Error('redis caído'));
 
     await expect(
-      crear(estacionCreada).estacionCreada(evento),
+      crear(estacionAlta).estacionAlta(evento),
     ).rejects.toBeInstanceOf(KafkaRetriableException);
   });
 });

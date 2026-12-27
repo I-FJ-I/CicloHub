@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import type { DomainEvent } from '@app/core';
 import { ESTACIONES_EVENTOS } from '@app/messaging-contracts';
-import type { EstacionCreadaEvento } from '@app/messaging-contracts';
+import type { EstacionAltaEvento } from '@app/messaging-contracts';
 import { EstacionDadaDeAltaEvent } from '../../domain/events/eventos';
 
 export interface EventoIntegracion {
@@ -14,14 +14,14 @@ export const aEventoIntegracion = (
   evento: DomainEvent,
 ): EventoIntegracion | null => {
   if (evento instanceof EstacionDadaDeAltaEvent) {
-    const payload: EstacionCreadaEvento = {
+    const payload: EstacionAltaEvento = {
       eventoId: randomUUID(),
       ocurridoEn: evento.occurredOn.toISOString(),
       estacionId: evento.estacionId,
       gestorId: evento.gestorId,
       capacidad: evento.capacidad,
     };
-    return { nombre: ESTACIONES_EVENTOS.ESTACION_CREADA, payload };
+    return { nombre: ESTACIONES_EVENTOS.ESTACION_ALTA, payload };
   }
   return null;
 };

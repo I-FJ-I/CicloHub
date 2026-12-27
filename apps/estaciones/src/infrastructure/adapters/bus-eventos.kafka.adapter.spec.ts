@@ -17,9 +17,9 @@ describe('KafkaEventBus', () => {
     const bus = new KafkaEventBus({ emit } as unknown as ClientKafkaProxy);
     const payload = { estacionId: 'e-1' };
 
-    await bus.publish('estaciones.estacion.creada', payload);
+    await bus.publish('estaciones.estacion.alta', payload);
 
-    expect(emit).toHaveBeenCalledWith('estaciones.estacion.creada', payload);
+    expect(emit).toHaveBeenCalledWith('estaciones.estacion.alta', payload);
   });
 
   it('publish falla si Kafka no confirma la escritura', async () => {
@@ -28,7 +28,7 @@ describe('KafkaEventBus', () => {
       .mockReturnValue(throwError(() => new Error('kafka caído')));
     const bus = new KafkaEventBus({ emit } as unknown as ClientKafkaProxy);
 
-    await expect(bus.publish('estaciones.estacion.creada', {})).rejects.toThrow(
+    await expect(bus.publish('estaciones.estacion.alta', {})).rejects.toThrow(
       'kafka caído',
     );
   });
