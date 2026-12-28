@@ -2,6 +2,7 @@ import { Body, Controller, Get, Post, Req, Res } from '@nestjs/common';
 import type { Request, Response } from 'express';
 import {
   AuthService,
+  UsuarioSesion,
   type ErroresRegistro,
 } from '../../application/services/servicio-auth';
 
@@ -21,6 +22,18 @@ function mensajes(errores: ErroresRegistro): Record<string, string> {
     ]),
   );
 }
+
+const regenerar = (req: Request): Promise<void> =>
+  new Promise((resolver, rechazar) =>
+    req.session.regenerate((error: unknown) =>
+      error
+        ? rechazar(new Error('No se pudo crear la sesión nueva'))
+        : resolver(),
+    ),
+  );
+
+const destruir = (req: Request): Promise<void> =>
+  new Promise((resolver) => req.session.destroy(() => resolver()));
 
 @Controller()
 export class AuthController {
@@ -69,5 +82,55 @@ export class AuthController {
     }
     // Se redirige a iniciar sesión.
     res.redirect('/login');
+  }
+
+  @Get('login')
+  verLogin(@Req() req: Request, @Res() res: Response): void {
+    if (req.session.usuario) return res.redirect('/panel');
+    res.render('login', { titulo: 'Entrar', valores: {} });
+  }
+
+  @Post('login')
+  async entrar(
+    @Body() cuerpo: Record<string, unknown> | undefined,
+    @Req() req: Request,
+    @Res() res: Response,
+  ): Promise<void> {
+    if (req.session.usuario) return res.redirect('/panel');
+    const email = texto(cuerpo?.email);
+
+    const resultado = await this.auth.validarCredenciales(
+      email,
+      texto(cuerpo?.contrasena),
+    );
+
+    if (!resultado.ok) {
+      // Se pinta el error en el propio formulario, con un 401.
+      return res.status(401).render('login', {
+        titulo: 'Entrar',
+        valores: { email },
+        error: resultado.error.mensaje,
+        foco: { email: true },
+      });
+    }
+    await this.iniciarSesion(req, resultado.value);
+    res.redirect('/panel');
+  }
+
+  @Post('logout')
+  async salir(@Req() req: Request, @Res() res: Response): Promise<void> {
+    await destruir(req);
+    // Borra también la cookie del navegador.
+    res.clearCookie('connect.sid');
+    res.redirect('/');
+  }
+
+  // regenerate crea una sesión con un id nuevo y descarta la anterior.
+  private async iniciarSesion(
+    req: Request,
+    usuario: UsuarioSesion,
+  ): Promise<void> {
+    await regenerar(req);
+    req.session.usuario = { id: usuario.id, nombre: usuario.nombre };
   }
 }

@@ -22,7 +22,9 @@ export const CONFIGURACION_TEST: Configuracion = {
 
 // Levanta la app como en main.ts (vistas, sesión y filtro), pero con un
 // repositorio en memoria.
-export async function crearAppDeTest() {
+export async function crearAppDeTest(
+  plantarSesion?: (app: NestExpressApplication) => void,
+) {
   const repositorio = new TransportistasMemoryRepository();
   const moduleRef = await Test.createTestingModule({
     imports: [TransportistasModule],
@@ -35,6 +37,7 @@ export async function crearAppDeTest() {
   const app = moduleRef.createNestApplication<NestExpressApplication>();
   configurarVistas(app, join(__dirname, '..', 'src'));
   configurarSesion(app, CONFIGURACION_TEST);
+  plantarSesion?.(app);
   await app.init();
   return { app, repositorio };
 }

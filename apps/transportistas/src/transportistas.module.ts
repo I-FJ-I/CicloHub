@@ -10,10 +10,16 @@ import { AuthController } from './presentation/controllers/auth.controller';
 import { TransportistasRepository } from './domain/repositories/transportistas.repository';
 import { TransportistasJsonServerRepository } from './infrastructure/persistence/transportistas.json-server.repository';
 import { AuthService } from './application/services/servicio-auth';
+import { PanelController } from './presentation/controllers/panel.controller';
 
 @Module({
   imports: [HttpModule],
-  controllers: [HealthController, InicioController, AuthController],
+  controllers: [
+    HealthController,
+    InicioController,
+    AuthController,
+    PanelController,
+  ],
   providers: [
     {
       provide: CONFIGURACION,
