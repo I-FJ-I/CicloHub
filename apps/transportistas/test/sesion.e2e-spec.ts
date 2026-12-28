@@ -193,4 +193,27 @@ describe('Sesión (e2e)', () => {
       expect(repositorio.filas).toHaveLength(1);
     });
   });
+
+  describe('el menú', () => {
+    it('sin sesión ofrece Login y Registro', async () => {
+      const { text } = await request(servidor()).get('/').expect(200);
+
+      expect(text).toContain('href="/login"');
+      expect(text).toContain('href="/registro"');
+      expect(text).not.toContain('href="/panel"');
+      expect(text).not.toContain('action="/logout"');
+    });
+
+    it('con sesión ofrece Panel y Salir', async () => {
+      const agente = request.agent(servidor());
+      await agente.post('/login').type('form').send(datos).expect(302);
+
+      const { text } = await agente.get('/').expect(200);
+
+      expect(text).toContain('href="/panel"');
+      expect(text).toContain('<form method="post" action="/logout">');
+      expect(text).not.toContain('href="/login"');
+      expect(text).not.toContain('href="/registro"');
+    });
+  });
 });
