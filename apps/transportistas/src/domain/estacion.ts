@@ -4,3 +4,8 @@ export interface Estacion {
   nombre: string;
   capacidad: number;
 }
+
+export interface Disponibilidad {
+  bicis: number;
+  libres: number;
+}

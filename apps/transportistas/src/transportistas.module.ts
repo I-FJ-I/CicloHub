@@ -12,8 +12,11 @@ import { TransportistasJsonServerRepository } from './infrastructure/persistence
 import { AuthService } from './application/services/servicio-auth';
 import { PanelController } from './presentation/controllers/panel.controller';
 
+// Constante que limita el tiempo de espera a estaciones y a json-server.
+const TIEMPO_MAXIMO_MS = 5000;
+
 @Module({
-  imports: [HttpModule],
+  imports: [HttpModule.register({ timeout: TIEMPO_MAXIMO_MS })],
   controllers: [
     HealthController,
     InicioController,

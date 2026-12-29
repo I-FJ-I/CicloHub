@@ -68,3 +68,8 @@ export class PasarelaNoDisponibleError implements DomainError {
   readonly codigo = 'PASARELA_NO_DISPONIBLE';
   readonly mensaje = 'No hemos podido consultar las estaciones.';
 }
+
+export class DisponibilidadNoCalculadaError implements DomainError {
+  readonly codigo = 'DISPONIBILIDAD_NO_CALCULADA';
+  readonly mensaje = 'Aún no sabemos cuántos huecos y bicis tiene.';
+}
