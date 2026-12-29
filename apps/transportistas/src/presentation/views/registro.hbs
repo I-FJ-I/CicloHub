@@ -1,0 +1,70 @@
+<section class="mx-auto w-full max-w-md px-4 py-10 lg:py-16">
+  <h1 class="text-4xl">Crea tu cuenta</h1>
+  <p class="mt-2">Y con ella podrás comenzar a llevar tus bicis a estaciones.</p>
+
+  {{#if hayErrores}}
+    <div role="alert" class="alert alert-error mt-6">
+      <span>{{#if error}}{{error}}{{else}}Revisa los campos marcados e inténtalo de nuevo.{{/if}}</span>
+    </div>
+  {{/if}}
+
+  <form method="post" action="/registro" class="mt-6 flex flex-col gap-5">
+    <div class="flex flex-col gap-1">
+      <label for="nombre" class="font-semibold">Nombre completo</label>
+      <input
+        id="nombre"
+        name="nombre"
+        type="text"
+        class="input w-full border-base-content"
+        autocomplete="name"
+        required
+        value="{{valores.nombre}}"
+        {{#if errores.nombre}}aria-invalid="true" aria-describedby="nombre-error"{{/if}}
+        {{#if foco.nombre}}autofocus{{/if}}>
+      {{#if errores.nombre}}
+        <p id="nombre-error" class="text-sm font-semibold text-error">{{errores.nombre}}</p>
+      {{/if}}
+    </div>
+
+    <div class="flex flex-col gap-1">
+      <label for="email" class="font-semibold">Email</label>
+      <input
+        id="email"
+        name="email"
+        type="email"
+        class="input w-full border-base-content"
+        autocomplete="email"
+        required
+        value="{{valores.email}}"
+        {{#if errores.email}}aria-invalid="true" aria-describedby="email-error"{{/if}}
+        {{#if foco.email}}autofocus{{/if}}>
+      {{#if errores.email}}
+        <p id="email-error" class="text-sm font-semibold text-error">{{errores.email}}</p>
+      {{/if}}
+    </div>
+
+    <div class="flex flex-col gap-1">
+      <label for="contrasena" class="font-semibold">Contraseña</label>
+      <input
+        id="contrasena"
+        name="contrasena"
+        type="password"
+        class="input w-full border-base-content"
+        autocomplete="new-password"
+        required
+        aria-describedby="contrasena-ayuda{{#if errores.contrasena}} contrasena-error{{/if}}"
+        {{#if errores.contrasena}}aria-invalid="true"{{/if}}
+        {{#if foco.contrasena}}autofocus{{/if}}>
+      <p id="contrasena-ayuda" class="text-sm">
+        Usa al menos 15 caracteres.
+      </p>
+      {{#if errores.contrasena}}
+        <p id="contrasena-error" class="text-sm font-semibold text-error">{{errores.contrasena}}</p>
+      {{/if}}
+    </div>
+
+    <button type="submit" class="btn btn-primary">Crear cuenta</button>
+  </form>
+
+  <p class="mt-6">¿Ya tienes cuenta? <a class="link font-semibold" href="/login">Entra aquí</a></p>
+</section>

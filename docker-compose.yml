@@ -143,6 +143,7 @@ services:
       PASARELA_URL: http://pasarela:3000
       DATOS_URL: http://datos-transportistas:3004
       GESTOR_ID: ${GESTOR_ID:?}
+      SESSION_SECRET: ${SESSION_SECRET:?}
     depends_on:
       pasarela:
         condition: service_healthy

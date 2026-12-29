@@ -1,4 +1,16 @@
 <ul class="menu w-full text-base font-semibold {{clase}}">
   <li><a href="/">Inicio</a></li>
   <li><a href="/#como-funciona">Cómo funciona</a></li>
+  {{#if usuario}}
+    <li><a href="/panel">Panel</a></li>
+    <li>
+      <form method="post" action="/logout">
+        <button type="submit" class="w-full cursor-pointer text-start">Salir</button>
+      </form>
+    </li>
+  {{else}}
+    <li><a href="/login">Entrar</a></li>
+    <li><a href="/registro">Crear cuenta</a></li>
+  {{/if}}
+
 </ul>
