@@ -219,8 +219,11 @@ Alternativas descartadas: un grupo de consumidores por réplica (todas reciben t
 | `GET /estaciones?gestorId=<uuid>` | Listado de las estaciones de un gestor. |
 | `GET /estaciones/:id?gestorId=<uuid>` | Detalle de una estación. |
 | `GET /estaciones/:id/disponibilidad?gestorId=<uuid>` | Disponibilidad de una estación: `bicis`, `libres` y `estado` (vista en Redis que mantiene `proyectores`; consistencia eventual). |
+| `GET /estaciones/:id/bicicletas?gestorId=<uuid>` | Bicicletas que están en una estación, por código. |
+| `POST /bicicletas` | Alta de una bicicleta en una estación (código único por gestor, huecos libres y límite del plan). |
+| `GET /bicicletas/:id?gestorId=<uuid>` | Detalle de una bicicleta. |
 
-Ejemplos listos para ejecutar en [`request/estaciones.rest`](request/estaciones.rest) y [`request/salud.rest`](request/salud.rest).
+Ejemplos listos para ejecutar en [`request/estaciones.rest`](request/estaciones.rest), [`request/bicicletas.rest`](request/bicicletas.rest) y [`request/salud.rest`](request/salud.rest).
 
 > El `gestorId` va en la petición hasta que la pasarela valide el JWT.
 
@@ -231,7 +234,7 @@ Con la pasarela arrancada:
 * **Swagger UI:** <http://localhost:3000/api>, para ver y probar los endpoints.
 * **Documento OpenAPI (JSON):** <http://localhost:3000/api-json>, para importarlo en Postman o generar clientes.
 
-La configuración está en [`apps/pasarela/src/infrastructure/config/openapi.ts`](apps/pasarela/src/infrastructure/config/openapi.ts) (título, versión de la API y etiquetas `salud` y `estaciones`).
+La configuración está en [`apps/pasarela/src/infrastructure/config/openapi.ts`](apps/pasarela/src/infrastructure/config/openapi.ts) (título, versión de la API y etiquetas `salud`, `estaciones` y `bicicletas`).
 
 **Al añadir un endpoint:**
 
@@ -241,13 +244,13 @@ La configuración está en [`apps/pasarela/src/infrastructure/config/openapi.ts`
 
 > El esquema de seguridad `jwt` (*Bearer*) ya está declarado, pero ningún endpoint lo exige todavía: el `gestorId` va en la petición hasta que la pasarela valide el JWT.
 
-### Base de datos de las estaciones
+### Base de datos de estaciones y bicicletas
 
-Las estaciones se guardan en PostgreSQL con PostGIS, que se levanta junto al resto de la infraestructura de desarrollo. Los datos sobreviven a reiniciar `estaciones` y a `npm run infra:down`; solo `down -v` los borra.
+Las estaciones y las bicicletas se guardan en PostgreSQL con PostGIS, que se levanta junto al resto de la infraestructura de desarrollo. Los datos sobreviven a reiniciar `estaciones` y a `npm run infra:down`; solo `down -v` los borra.
 
-Cada gestor tiene su propio esquema `g_<UUID sin guiones>` con su tabla `estaciones`; cada operación fija `SET LOCAL search_path` dentro de una transacción, así que un gestor no puede ver las estaciones de otro. El esquema, la tabla y el índice GiST se crean la primera vez que el gestor da de alta una estación.
+Cada gestor tiene su propio esquema `g_<UUID sin guiones>` con sus tablas `estaciones`, `bicicletas` y `limites_plan`; cada operación fija `SET LOCAL search_path` dentro de una transacción, así que un gestor no puede ver los datos de otro. El esquema, las tablas y los índices se crean en la primera operación de cada gestor.
 
-La **disponibilidad** no está en PostgreSQL: `proyectores` la mantiene en Redis a partir del evento `estaciones.estacion.alta` (consistencia eventual).
+La **disponibilidad** no está en PostgreSQL: `proyectores` la mantiene en Redis a partir del evento `estaciones.estacion.alta` (consistencia eventual). Todavía no tiene en cuenta las bicicletas: el alta publica `estaciones.bicicleta.alta`, pero `proyectores` aún no lo consume.
 
 **La base de datos necesita PostGIS ya instalado.** La imagen de desarrollo (`postgis/postgis`) lo trae; en otros entornos, un administrador debe instalarlo antes de arrancar `estaciones`.
 
