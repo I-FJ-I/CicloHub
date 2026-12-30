@@ -37,7 +37,7 @@ Plataforma **Software as a Service (SaaS)** para la gestión integral de sistema
 | Área | Qué hay |
 | --- | --- |
 | Backend | Monorepo NestJS con tres aplicaciones: `pasarela` (API HTTP), `estaciones` (microservicio) y `proyectores` (proyecta eventos en vistas de lectura), y las librerías `@app/core`, `@app/messaging-contracts` y `@app/redis`. Arquitectura hexagonal y DDD. |
-| Mensajería | Kafka: petición-respuesta pasarela ↔ estaciones (`Transport.KAFKA`) y evento `estaciones.estacion.creada`, que consume `proyectores`. |
+| Mensajería | Kafka: petición-respuesta pasarela ↔ estaciones (`Transport.KAFKA`) y evento `estaciones.estacion.alta`, que consume `proyectores`. |
 | Persistencia | PostgreSQL + PostGIS (TypeORM, un esquema `g_<gestorId>` por gestor) para las estaciones y Redis para la disponibilidad. |
 | Calidad | ESLint + Prettier, Jest (unitarios y e2e), SonarQube Cloud. |
 | Contenedores | `Dockerfile` multietapa y Docker Compose (desarrollo y entorno completo). |
@@ -247,7 +247,7 @@ Las estaciones se guardan en PostgreSQL con PostGIS, que se levanta junto al res
 
 Cada gestor tiene su propio esquema `g_<UUID sin guiones>` con su tabla `estaciones`; cada operación fija `SET LOCAL search_path` dentro de una transacción, así que un gestor no puede ver las estaciones de otro. El esquema, la tabla y el índice GiST se crean la primera vez que el gestor da de alta una estación.
 
-La **disponibilidad** no está en PostgreSQL: `proyectores` la mantiene en Redis a partir del evento `estaciones.estacion.creada` (consistencia eventual).
+La **disponibilidad** no está en PostgreSQL: `proyectores` la mantiene en Redis a partir del evento `estaciones.estacion.alta` (consistencia eventual).
 
 **La base de datos necesita PostGIS ya instalado.** La imagen de desarrollo (`postgis/postgis`) lo trae; en otros entornos, un administrador debe instalarlo antes de arrancar `estaciones`.
 
