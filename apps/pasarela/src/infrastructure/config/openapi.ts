@@ -18,6 +18,7 @@ export const configurarOpenApi = (app: INestApplication): void => {
     .setVersion('0.2.0')
     .addTag('salud', 'Estado de la pasarela')
     .addTag('estaciones', 'Alta y consulta de estaciones de un gestor')
+    .addTag('bicicletas', 'Alta y consulta de bicicletas de un gestor')
     // Preparado para el JWT: aún no lo exige ningún endpoint
     .addBearerAuth(
       { type: 'http', scheme: 'bearer', bearerFormat: 'JWT' },

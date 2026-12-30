@@ -5,6 +5,7 @@ import { EstacionesPort } from '../src/domain/ports/estaciones.port';
 import { EstacionesKafkaAdapter } from '../src/infrastructure/adapters/estaciones.kafka.adapter';
 import { HealthController } from '../src/presentation/controllers/health.controller';
 import { ESTACIONES_CLIENT } from '../src/infrastructure/config/tokens';
+import { BicicletasController } from '../src/presentation/controllers/bicicletas.controller';
 
 @Module({
   imports: [
@@ -27,7 +28,7 @@ import { ESTACIONES_CLIENT } from '../src/infrastructure/config/tokens';
       },
     ]),
   ],
-  controllers: [HealthController, EstacionesController],
+  controllers: [HealthController, EstacionesController, BicicletasController],
   providers: [{ provide: EstacionesPort, useClass: EstacionesKafkaAdapter }],
 })
 export class PasarelaModule {}

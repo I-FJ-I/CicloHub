@@ -8,6 +8,11 @@ import type {
   ObtenerEstacionRespuesta,
   ObtenerDisponibilidadConsulta,
   ObtenerDisponibilidadRespuesta,
+  DarDeAltaBicicletaComando,
+  BicicletaRespuesta,
+  ListarBicicletasConsulta,
+  ListarBicicletasRespuesta,
+  ObtenerBicicletaConsulta,
 } from '@app/messaging-contracts';
 
 // Operaciones que la pasarela necesita del microservicio estaciones.
@@ -29,4 +34,16 @@ export abstract class EstacionesPort {
   abstract disponibilidad(
     consulta: ObtenerDisponibilidadConsulta,
   ): Promise<ObtenerDisponibilidadRespuesta>;
+
+  abstract altaBicicleta(
+    comando: DarDeAltaBicicletaComando,
+  ): Promise<BicicletaRespuesta>;
+
+  abstract listarBicicletas(
+    consulta: ListarBicicletasConsulta,
+  ): Promise<ListarBicicletasRespuesta>;
+
+  abstract obtenerBicicleta(
+    consulta: ObtenerBicicletaConsulta,
+  ): Promise<BicicletaRespuesta>;
 }

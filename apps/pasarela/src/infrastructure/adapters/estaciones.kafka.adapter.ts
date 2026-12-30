@@ -12,6 +12,11 @@ import type {
   ObtenerEstacionRespuesta,
   ObtenerDisponibilidadConsulta,
   ObtenerDisponibilidadRespuesta,
+  DarDeAltaBicicletaComando,
+  BicicletaRespuesta,
+  ListarBicicletasConsulta,
+  ListarBicicletasRespuesta,
+  ObtenerBicicletaConsulta,
 } from '@app/messaging-contracts';
 import { ESTACIONES_CLIENT } from '../config/tokens';
 import { EstacionesPort } from '../../domain/ports/estaciones.port';
@@ -72,6 +77,33 @@ export class EstacionesKafkaAdapter
   ): Promise<ObtenerDisponibilidadRespuesta> {
     return this.enviar<ObtenerDisponibilidadRespuesta>(
       ESTACIONES_PATTERNS.DISPONIBILIDAD,
+      consulta,
+    );
+  }
+
+  altaBicicleta(
+    comando: DarDeAltaBicicletaComando,
+  ): Promise<BicicletaRespuesta> {
+    return this.enviar<BicicletaRespuesta>(
+      ESTACIONES_PATTERNS.ALTA_BICICLETA,
+      comando,
+    );
+  }
+
+  listarBicicletas(
+    consulta: ListarBicicletasConsulta,
+  ): Promise<ListarBicicletasRespuesta> {
+    return this.enviar<ListarBicicletasRespuesta>(
+      ESTACIONES_PATTERNS.LISTAR_BICICLETAS,
+      consulta,
+    );
+  }
+
+  obtenerBicicleta(
+    consulta: ObtenerBicicletaConsulta,
+  ): Promise<BicicletaRespuesta> {
+    return this.enviar<BicicletaRespuesta>(
+      ESTACIONES_PATTERNS.OBTENER_BICICLETA,
       consulta,
     );
   }

@@ -24,6 +24,7 @@ describe('EstacionesController (pasarela)', () => {
     listar?: jest.Mock;
     obtener?: jest.Mock;
     disponibilidad?: jest.Mock;
+    listarBicicletas?: jest.Mock;
   }) =>
     new EstacionesController({
       salud: puerto.salud ?? jest.fn(),
@@ -31,6 +32,9 @@ describe('EstacionesController (pasarela)', () => {
       listar: puerto.listar ?? jest.fn(),
       obtener: puerto.obtener ?? jest.fn(),
       disponibilidad: puerto.disponibilidad ?? jest.fn(),
+      altaBicicleta: jest.fn(),
+      listarBicicletas: puerto.listarBicicletas ?? jest.fn(),
+      obtenerBicicleta: jest.fn(),
     });
 
   describe('GET /estaciones/health', () => {
@@ -67,7 +71,7 @@ describe('EstacionesController (pasarela)', () => {
       expect(alta).toHaveBeenCalledWith(dto);
     });
 
-    it('límite del plan → 409', async () => {
+    it('límite del plan devuelve 409', async () => {
       const alta = jest.fn().mockResolvedValue({
         ok: false,
         error: { codigo: CODIGO_LIMITE_PLAN, mensaje: 'límite' },
@@ -84,7 +88,7 @@ describe('EstacionesController (pasarela)', () => {
       'CAPACIDAD_INVALIDA',
       'LATITUD_INVALIDA',
       'LONGITUD_INVALIDA',
-    ])('error de dominio %s → 400', async (codigo) => {
+    ])('error de dominio %s devuelve 400', async (codigo) => {
       const alta = jest.fn().mockResolvedValue({
         ok: false,
         error: { codigo, mensaje: 'dato inválido' },
@@ -94,7 +98,7 @@ describe('EstacionesController (pasarela)', () => {
       );
     });
 
-    it('estaciones no responde → 503', async () => {
+    it('estaciones no responde devuelve 503', async () => {
       const alta = jest.fn().mockRejectedValue(new Error('timeout'));
       await expect(crear({ alta }).alta(dto)).rejects.toBeInstanceOf(
         ServiceUnavailableException,
@@ -115,7 +119,7 @@ describe('EstacionesController (pasarela)', () => {
       expect(listar).toHaveBeenCalledWith({ gestorId: GESTOR });
     });
 
-    it('estaciones no responde → 503', async () => {
+    it('estaciones no responde devuelve 503', async () => {
       const listar = jest.fn().mockRejectedValue(new Error('timeout'));
       await expect(crear({ listar }).listar(query)).rejects.toBeInstanceOf(
         ServiceUnavailableException,
@@ -137,7 +141,7 @@ describe('EstacionesController (pasarela)', () => {
       expect(obtener).toHaveBeenCalledWith({ gestorId: GESTOR, id: ESTACION });
     });
 
-    it('no encontrada (o de otro gestor) → 404', async () => {
+    it('no encontrada (o de otro gestor) devuelve 404', async () => {
       const obtener = jest.fn().mockResolvedValue({
         ok: false,
         error: { codigo: CODIGO_ESTACION_NO_ENCONTRADA, mensaje: 'no existe' },
@@ -147,7 +151,7 @@ describe('EstacionesController (pasarela)', () => {
       ).rejects.toBeInstanceOf(NotFoundException);
     });
 
-    it('id inválido según estaciones → 400', async () => {
+    it('id inválido según estaciones devuelve 400', async () => {
       const obtener = jest.fn().mockResolvedValue({
         ok: false,
         error: { codigo: 'ESTACION_ID_INVALIDO', mensaje: 'id' },
@@ -157,7 +161,7 @@ describe('EstacionesController (pasarela)', () => {
       ).rejects.toBeInstanceOf(BadRequestException);
     });
 
-    it('estaciones no responde → 503', async () => {
+    it('estaciones no responde devuelve 503', async () => {
       const obtener = jest.fn().mockRejectedValue(new Error('timeout'));
       await expect(
         crear({ obtener }).obtener(params, query),
@@ -197,11 +201,41 @@ describe('EstacionesController (pasarela)', () => {
       ).rejects.toBeInstanceOf(NotFoundException);
     });
 
-    it('estaciones no responde → 503', async () => {
+    it('estaciones no responde devuelve 503', async () => {
       const disponibilidad = jest.fn().mockRejectedValue(new Error('timeout'));
       await expect(
         crear({ disponibilidad }).disponibilidad(params, query),
       ).rejects.toBeInstanceOf(ServiceUnavailableException);
+    });
+  });
+
+  describe('GET /estaciones/:id/bicicletas', () => {
+    const params = Object.assign(new EstacionIdParamDto(), { id: ESTACION });
+    const query = Object.assign(new GestorQueryDto(), { gestorId: GESTOR });
+
+    it('devuelve las bicicletas y pasa gestor y estación al puerto', async () => {
+      const bicicletas = [{ id: 'id-1', codigo: 'MU-001' }];
+      const listarBicicletas = jest
+        .fn()
+        .mockResolvedValue({ ok: true, bicicletas });
+
+      await expect(
+        crear({ listarBicicletas }).bicicletas(params, query),
+      ).resolves.toEqual(bicicletas);
+      expect(listarBicicletas).toHaveBeenCalledWith({
+        gestorId: GESTOR,
+        estacionId: ESTACION,
+      });
+    });
+
+    it('estación no encontrada devuelve 404', async () => {
+      const listarBicicletas = jest.fn().mockResolvedValue({
+        ok: false,
+        error: { codigo: CODIGO_ESTACION_NO_ENCONTRADA, mensaje: 'no existe' },
+      });
+      await expect(
+        crear({ listarBicicletas }).bicicletas(params, query),
+      ).rejects.toBeInstanceOf(NotFoundException);
     });
   });
 });
