@@ -12,6 +12,10 @@ import { configurarSesion } from '../src/infrastructure/config/sesion';
 import { configurarVistas } from '../src/infrastructure/config/vistas';
 import { TransportistasModule } from '../src/transportistas.module';
 import { TransportistasMemoryRepository } from '../src/infrastructure/persistence/transportistas.memory.repository';
+import { ok } from '@app/core';
+import { EstacionesPort } from '../src/domain/ports/estaciones.port';
+import { InscripcionesRepository } from '../src/domain/repositories/inscripciones.repository';
+import { InscripcionesMemoryRepository } from '../src/infrastructure/persistence/inscripciones.memory.repository';
 
 export const CONFIGURACION_TEST: Configuracion = {
   pasarelaUrl: 'http://pasarela.invalid',
@@ -21,11 +25,18 @@ export const CONFIGURACION_TEST: Configuracion = {
 };
 
 // Levanta la app como en main.ts (vistas, sesión y filtro), pero con un
-// repositorio en memoria.
+// repositorio en memoria, sin red y con una pasarela como doble.
 export async function crearAppDeTest(
   plantarSesion?: (app: NestExpressApplication) => void,
 ) {
   const repositorio = new TransportistasMemoryRepository();
+  const inscripciones = new InscripcionesMemoryRepository();
+  const estaciones = {
+    listar: jest.fn().mockResolvedValue(ok([])),
+    obtener: jest.fn(),
+    disponibilidad: jest.fn(),
+  };
+
   const moduleRef = await Test.createTestingModule({
     imports: [TransportistasModule],
   })
@@ -33,11 +44,15 @@ export async function crearAppDeTest(
     .useValue(CONFIGURACION_TEST)
     .overrideProvider(TransportistasRepository)
     .useValue(repositorio)
+    .overrideProvider(InscripcionesRepository)
+    .useValue(inscripciones)
+    .overrideProvider(EstacionesPort)
+    .useValue(estaciones)
     .compile();
   const app = moduleRef.createNestApplication<NestExpressApplication>();
   configurarVistas(app, join(__dirname, '..', 'src'));
   configurarSesion(app, CONFIGURACION_TEST);
   plantarSesion?.(app);
   await app.init();
-  return { app, repositorio };
+  return { app, repositorio, inscripciones, estaciones };
 }
