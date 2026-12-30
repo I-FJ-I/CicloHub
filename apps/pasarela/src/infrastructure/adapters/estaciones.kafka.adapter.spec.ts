@@ -123,4 +123,34 @@ describe('EstacionesKafkaAdapter', () => {
       );
     });
   });
+
+  describe('bicicletas', () => {
+    const consulta = { gestorId: GESTOR, id: 'id-1' };
+    const listado = { gestorId: GESTOR, estacionId: 'id-2' };
+    const comando = {
+      gestorId: GESTOR,
+      plan: 'BASICO' as const,
+      codigo: 'MU-001',
+      modelo: 'Urbana 3',
+      estacionId: 'id-2',
+    };
+
+    it('cada operación envía su patrón con los datos y devuelve la respuesta', async () => {
+      const respuesta = { ok: true };
+      const send = jest.fn().mockReturnValue(of(respuesta));
+      const adapter = new EstacionesKafkaAdapter({
+        send,
+      } as unknown as ClientKafkaProxy);
+
+      expect(await adapter.altaBicicleta(comando)).toBe(respuesta);
+      expect(await adapter.listarBicicletas(listado)).toBe(respuesta);
+      expect(await adapter.obtenerBicicleta(consulta)).toBe(respuesta);
+
+      expect(send.mock.calls).toEqual([
+        [ESTACIONES_PATTERNS.ALTA_BICICLETA, comando],
+        [ESTACIONES_PATTERNS.LISTAR_BICICLETAS, listado],
+        [ESTACIONES_PATTERNS.OBTENER_BICICLETA, consulta],
+      ]);
+    });
+  });
 });

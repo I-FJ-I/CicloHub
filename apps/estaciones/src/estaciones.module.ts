@@ -18,12 +18,18 @@ import { EsquemaGestor } from './infrastructure/persistence/esquema-gestor';
 import { EstacionPgRepository } from './infrastructure/persistence/estacion.pg.repository';
 import { dataSourceProvider } from './infrastructure/persistence/data-source.provider';
 import { DATA_SOURCE, EVENTOS_CLIENT } from './infrastructure/config/tokens';
+import { BicicletasService } from './application/services/servicio-bicicletas';
+import { BicicletaRepository } from './domain/repositories/bicicleta.repository';
+import { IServicioBicicletas } from './domain/ports/servicio-bicicletas.port';
+import { BicicletasController } from './presentation/controllers/bicicletas.controller';
+import { BicicletaPgRepository } from './infrastructure/persistence/bicicleta.pg.repository';
 
 @Module({
   controllers: [
     HealthController,
     EstacionesController,
     DisponibilidadController,
+    BicicletasController,
   ],
   imports: [
     ClientsModule.registerAsync([
@@ -48,8 +54,10 @@ import { DATA_SOURCE, EVENTOS_CLIENT } from './infrastructure/config/tokens';
     EsquemaGestor,
     PublicadorEventos,
     { provide: EstacionRepository, useClass: EstacionPgRepository },
+    { provide: BicicletaRepository, useClass: BicicletaPgRepository },
     { provide: BusEventosPort, useClass: KafkaEventBus },
     { provide: IServicioEstaciones, useClass: EstacionesService },
+    { provide: IServicioBicicletas, useClass: BicicletasService },
     redisProvider,
     dataSourceProvider,
     { provide: DisponibilidadLectura, useClass: DisponibilidadRedisLectura },

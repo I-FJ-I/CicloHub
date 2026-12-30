@@ -8,6 +8,8 @@ import { EstacionRepository } from '../src/domain/repositories/estacion.reposito
 import { DATA_SOURCE } from '../src/infrastructure/config/tokens';
 import { EstacionMemoryRepository } from '../src/infrastructure/persistence/estacion.memory.repository';
 import { REDIS } from '@app/redis';
+import { BicicletaRepository } from '../src/domain/repositories/bicicleta.repository';
+import { BicicletaMemoryRepository } from '../src/infrastructure/persistence/bicicleta.memory.repository';
 
 // Sin infraestructura: el e2e no necesita PostgreSQL, Redis ni Kafka. El
 // adaptador de PostgreSQL se prueba en su test de integración.
@@ -26,6 +28,8 @@ describe('Estaciones (e2e)', () => {
       .useValue({ destroy: jest.fn() })
       .overrideProvider(EstacionRepository)
       .useClass(EstacionMemoryRepository)
+      .overrideProvider(BicicletaRepository)
+      .useClass(BicicletaMemoryRepository)
       .compile();
     app = moduleRef.createNestApplication();
     await app.init();

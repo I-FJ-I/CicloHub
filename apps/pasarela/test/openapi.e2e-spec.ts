@@ -51,6 +51,9 @@ describe('OpenAPI de la pasarela (e2e)', () => {
     ['/estaciones', 'get', ['200', '400', '503']],
     ['/estaciones/{id}', 'get', ['200', '400', '404', '503']],
     ['/estaciones/{id}/disponibilidad', 'get', ['200', '400', '404', '503']],
+    ['/estaciones/{id}/bicicletas', 'get', ['200', '400', '404', '503']],
+    ['/bicicletas', 'post', ['201', '400', '404', '409', '503']],
+    ['/bicicletas/{id}', 'get', ['200', '400', '404', '503']],
   ])('%s (%s) documenta %j', (ruta, metodo, codigos) => {
     const operacion = documento.paths[ruta][metodo];
     expect(Object.keys(operacion.responses).sort()).toEqual(codigos);

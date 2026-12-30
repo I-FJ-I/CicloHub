@@ -15,9 +15,10 @@ export const configurarOpenApi = (app: INestApplication): void => {
         'estaciones por Kafka (petición-respuesta, 3 s como máximo).',
     )
     // Versión de la API: la de la próxima etiqueta (release.yml, SemVer)
-    .setVersion('0.2.0')
+    .setVersion('0.3.0')
     .addTag('salud', 'Estado de la pasarela')
     .addTag('estaciones', 'Alta y consulta de estaciones de un gestor')
+    .addTag('bicicletas', 'Alta y consulta de bicicletas de un gestor')
     // Preparado para el JWT: aún no lo exige ningún endpoint
     .addBearerAuth(
       { type: 'http', scheme: 'bearer', bearerFormat: 'JWT' },

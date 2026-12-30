@@ -1,16 +1,4 @@
-import {
-  BadRequestException,
-  ConflictException,
-  Controller,
-  Get,
-  HttpException,
-  NotFoundException,
-  Param,
-  Post,
-  Query,
-  ServiceUnavailableException,
-  Body,
-} from '@nestjs/common';
+import { Controller, Get, Param, Post, Query, Body } from '@nestjs/common';
 import {
   ApiBadRequestResponse,
   ApiConflictResponse,
@@ -21,14 +9,11 @@ import {
   ApiServiceUnavailableResponse,
   ApiTags,
 } from '@nestjs/swagger';
-import {
-  type EstadoSalud,
-  type EstacionContrato,
-  type ErrorContrato,
-  type DisponibilidadContrato,
-  CODIGO_DISPONIBILIDAD_NO_CALCULADA,
-  CODIGO_ESTACION_NO_ENCONTRADA,
-  CODIGO_LIMITE_PLAN,
+import type {
+  EstadoSalud,
+  EstacionContrato,
+  DisponibilidadContrato,
+  BicicletaContrato,
 } from '@app/messaging-contracts';
 import { EstacionesPort } from '../../domain/ports/estaciones.port';
 import { AltaEstacionDto } from '../../application/dto/alta-estacion.dto';
@@ -38,27 +23,11 @@ import { EstacionRespuestaDto } from '../../application/dto/estacion.respuesta.d
 import { DisponibilidadRespuestaDto } from '../../application/dto/disponibilidad.respuesta.dto';
 import { SaludEstacionesDto } from '../../application/dto/salud-estaciones.respuesta.dto';
 import { ErrorHttpDto } from '../../application/dto/error-http.respuesta.dto';
+import { BicicletaRespuestaDto } from '../../application/dto/bicicleta.respuesta.dto';
+import { aExcepcionHttp, pedir } from './respuestas-estaciones';
 
 // id de ejemplo para la documentación OpenAPI
 const EJEMPLO_ID = '9b2e4c6a-1d3f-4a5b-8c7d-6e5f4a3b2c1d';
-
-// Si estaciones no contesta (timeout de 3 s en el adaptador) → 503
-const pedir = <T>(respuesta: Promise<T>): Promise<T> =>
-  respuesta.catch(() => {
-    throw new ServiceUnavailableException('estaciones no responde');
-  });
-
-// Traducción de los códigos de error de estaciones a HTTP
-const aExcepcionHttp = ({ codigo, mensaje }: ErrorContrato): HttpException => {
-  if (codigo === CODIGO_LIMITE_PLAN) return new ConflictException(mensaje);
-  if (
-    codigo === CODIGO_ESTACION_NO_ENCONTRADA ||
-    codigo === CODIGO_DISPONIBILIDAD_NO_CALCULADA
-  ) {
-    return new NotFoundException(mensaje);
-  }
-  return new BadRequestException(mensaje);
-};
 
 @ApiTags('estaciones')
 // Común a todos los endpoints: estaciones no contesta en 3 s
@@ -186,5 +155,34 @@ export class EstacionesController {
     const respuesta = await pedir(this.estaciones.alta(dto));
     if (!respuesta.ok) throw aExcepcionHttp(respuesta.error);
     return respuesta.estacion;
+  }
+
+  @Get(':id/bicicletas')
+  @ApiOperation({ summary: 'Bicicletas que están en una estación' })
+  @ApiOkResponse({
+    description: 'Bicicletas por código ([] si no hay ninguna)',
+    type: [BicicletaRespuestaDto],
+  })
+  @ApiBadRequestResponse({
+    description: 'id o gestorId que no son un UUID v4',
+    type: ErrorHttpDto,
+  })
+  @ApiNotFoundResponse({
+    description:
+      'ESTACION_NO_ENCONTRADA: no existe o es de otro gestor (no se revela que existe)',
+    type: ErrorHttpDto,
+  })
+  async bicicletas(
+    @Param() params: EstacionIdParamDto,
+    @Query() query: GestorQueryDto,
+  ): Promise<BicicletaContrato[]> {
+    const respuesta = await pedir(
+      this.estaciones.listarBicicletas({
+        gestorId: query.gestorId,
+        estacionId: params.id,
+      }),
+    );
+    if (!respuesta.ok) throw aExcepcionHttp(respuesta.error);
+    return respuesta.bicicletas;
   }
 }
