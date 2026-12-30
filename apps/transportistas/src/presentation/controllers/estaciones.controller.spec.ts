@@ -1,4 +1,4 @@
-import type { Request } from 'express';
+import type { Request, Response } from 'express';
 import { err, ok } from '@app/core';
 import type { EstacionesService } from '../../application/services/servicio-estaciones';
 import {
@@ -15,54 +15,104 @@ const req = {
 
 function crear() {
   const servicio = {
+    listar: jest.fn().mockResolvedValue(ok([])),
     inscribir: jest.fn().mockResolvedValue(ok(undefined)),
     desinscribir: jest.fn().mockResolvedValue(ok(undefined)),
   };
   const controlador = new EstacionesController(
     servicio as unknown as EstacionesService,
   );
-  return { servicio, controlador };
+  const res = { render: jest.fn(), status: jest.fn().mockReturnThis() };
+  return { servicio, controlador, res, respuesta: res as unknown as Response };
 }
 
 describe('EstacionesController', () => {
-  it('inscribe al transportista de la sesión', async () => {
-    const { servicio, controlador } = crear();
+  describe('inscribir', () => {
+    it('inscribe al transportista de la sesión', async () => {
+      const { servicio, controlador } = crear();
 
-    const respuesta = await controlador.inscribir(ID, req);
+      const respuesta = await controlador.inscribir(ID, req);
 
-    expect(servicio.inscribir).toHaveBeenCalledWith(7, ID);
-    expect(respuesta).toEqual({ estacionId: ID, inscrita: true });
-  });
+      expect(servicio.inscribir).toHaveBeenCalledWith(7, ID);
+      expect(respuesta).toEqual({ estacionId: ID, inscrita: true });
+    });
 
-  it('desinscribe al transportista de la sesión', async () => {
-    const { servicio, controlador } = crear();
+    it.each([
+      [400, new EstacionIdInvalidoError()],
+      [404, new EstacionNoEncontradaError()],
+      [503, new PasarelaNoDisponibleError()],
+    ])('al inscribir, responde %i con su mensaje', async (status, error) => {
+      const { servicio, controlador } = crear();
+      servicio.inscribir.mockResolvedValue(err(error));
 
-    const respuesta = await controlador.desinscribir(ID, req);
-
-    expect(servicio.desinscribir).toHaveBeenCalledWith(7, ID);
-    expect(respuesta).toEqual({ estacionId: ID, inscrita: false });
-  });
-
-  it.each([
-    [400, new EstacionIdInvalidoError()],
-    [404, new EstacionNoEncontradaError()],
-    [503, new PasarelaNoDisponibleError()],
-  ])('al inscribir, responde %i con su mensaje', async (status, error) => {
-    const { servicio, controlador } = crear();
-    servicio.inscribir.mockResolvedValue(err(error));
-
-    await expect(controlador.inscribir(ID, req)).rejects.toMatchObject({
-      status,
-      message: error.mensaje,
+      await expect(controlador.inscribir(ID, req)).rejects.toMatchObject({
+        status,
+        message: error.mensaje,
+      });
     });
   });
 
-  it('al desinscribir, un id no válido responde 400', async () => {
-    const { servicio, controlador } = crear();
-    servicio.desinscribir.mockResolvedValue(err(new EstacionIdInvalidoError()));
+  describe('desinscribir', () => {
+    it('desinscribe al transportista de la sesión', async () => {
+      const { servicio, controlador } = crear();
 
-    await expect(controlador.desinscribir('abc', req)).rejects.toMatchObject({
-      status: 400,
+      const respuesta = await controlador.desinscribir(ID, req);
+
+      expect(servicio.desinscribir).toHaveBeenCalledWith(7, ID);
+      expect(respuesta).toEqual({ estacionId: ID, inscrita: false });
+    });
+
+    it('al desinscribir, un id no válido responde 400', async () => {
+      const { servicio, controlador } = crear();
+      servicio.desinscribir.mockResolvedValue(
+        err(new EstacionIdInvalidoError()),
+      );
+
+      await expect(controlador.desinscribir('abc', req)).rejects.toMatchObject({
+        status: 400,
+      });
+    });
+  });
+
+  describe('listar', () => {
+    it('pinta las estaciones que coinciden con la búsqueda', async () => {
+      const { servicio, controlador, res, respuesta } = crear();
+      const estaciones = [
+        { id: ID, nombre: 'Plaza Circular', capacidad: 20, inscrita: true },
+      ];
+      servicio.listar.mockResolvedValue(ok(estaciones));
+
+      await controlador.listar(' circular ', req, respuesta);
+
+      expect(servicio.listar).toHaveBeenCalledWith(7, 'circular');
+      expect(res.render).toHaveBeenCalledWith('estaciones', {
+        titulo: 'Estaciones',
+        nombre: 'circular',
+        estaciones,
+      });
+    });
+
+    it('con el nombre repetido en la URL no filtra', async () => {
+      const { servicio, controlador, respuesta } = crear();
+
+      await controlador.listar(['a', 'b'] as unknown as string, req, respuesta);
+
+      expect(servicio.listar).toHaveBeenCalledWith(7, '');
+    });
+
+    it('si la pasarela no responde pinta el aviso con 503 y conserva la búsqueda', async () => {
+      const { servicio, controlador, res, respuesta } = crear();
+      const error = new PasarelaNoDisponibleError();
+      servicio.listar.mockResolvedValue(err(error));
+
+      await controlador.listar('circular', req, respuesta);
+
+      expect(res.status).toHaveBeenCalledWith(503);
+      expect(res.render).toHaveBeenCalledWith('estaciones', {
+        titulo: 'Estaciones',
+        nombre: 'circular',
+        error: error.mensaje,
+      });
     });
   });
 });
