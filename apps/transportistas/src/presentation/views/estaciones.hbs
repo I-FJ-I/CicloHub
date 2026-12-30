@@ -26,11 +26,28 @@
       <span>{{error}}</span>
     </div>
   {{else if estaciones}}
+    <div class="sticky top-2 z-10 mt-6">
+      <div role="status"><p id="mensaje-estado" class="alert alert-success empty:hidden"></p></div>
+      <div role="alert"><p id="mensaje-error" class="alert alert-error empty:hidden"></p></div>
+    </div>
+
+    <script defer src="https://cdn.jsdelivr.net/npm/axios@1.23.0/dist/axios.min.js"></script>
+    <script defer src="/js/estaciones.js"></script>
+
     <ul id="lista-estaciones" class="mt-8 grid gap-4 lg:grid-cols-3">
       {{#each estaciones}}
         <li class="flex flex-col gap-3 rounded-box border border-base-300 p-4">
           <h2 class="text-2xl">{{nombre}}</h2>
           <p>Capacidad para {{capacidad}} bicis.</p>
+          <button
+            type="button"
+            class="btn {{#if inscrita}}btn-outline{{else}}btn-primary{{/if}} aria-disabled:opacity-50"
+            data-estacion-id="{{id}}"
+            data-nombre="{{nombre}}"
+            data-inscrita="{{inscrita}}"
+            aria-label="{{#if inscrita}}Desinscribirme de{{else}}Inscribirme en{{/if}} {{nombre}}">{{#if inscrita}}
+            Desinscribirme{{else}}Inscribirme{{/if}}
+          </button>
         </li>
       {{/each}}
     </ul>
