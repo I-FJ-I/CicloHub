@@ -1,0 +1,9 @@
+<button
+  type="button"
+  class="btn {{#if inscrita}}btn-outline{{else}}btn-primary{{/if}} aria-disabled:opacity-50"
+  data-estacion-id="{{id}}"
+  data-nombre="{{nombre}}"
+  data-inscrita="{{inscrita}}"
+  aria-label="{{#if inscrita}}Desinscribirme de{{else}}Inscribirme en{{/if}} {{nombre}}">{{#if inscrita}}
+  Desinscribirme{{else}}Inscribirme{{/if}}
+</button>

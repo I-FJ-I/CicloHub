@@ -1,16 +1,9 @@
 /**
  * @jest-environment jsdom
  */
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import '@testing-library/jest-dom';
 import { fireEvent, screen } from '@testing-library/dom';
-import hbs from 'hbs';
-
-const PRESENTACION = join(__dirname, '..', '..', 'src', 'presentation');
-const plantilla = hbs.handlebars.compile(
-  readFileSync(join(PRESENTACION, 'views', 'estaciones.hbs'), 'utf8'),
-);
+import { abrirPagina } from './abrir-pagina';
 
 const circular = {
   id: '9b2e4c6a-1d3f-4a5b-8c7d-6e5f4a3b2c1d',
@@ -32,9 +25,7 @@ describe('Listado de estaciones (navegador)', () => {
   beforeEach(() => {
     axios.mockReset().mockResolvedValue({ status: 200 });
     Object.assign(globalThis, { axios });
-    document.body.innerHTML = plantilla({ estaciones: [circular, campus] });
-    jest.resetModules();
-    jest.requireActual(join(PRESENTACION, 'public', 'js', 'estaciones.js'));
+    abrirPagina('estaciones', { estaciones: [circular, campus] });
   });
 
   it('inscribe, cambia el botón sin que pierda el foco y anuncia el resultado', async () => {

@@ -33,6 +33,13 @@ function pintarBoton(boton, inscrita) {
   boton.classList.toggle('btn-primary', !inscrita);
 }
 
+function quitarFila(boton) {
+  boton.closest('li').remove();
+  document.getElementById('sin-estaciones').hidden = lista.children.length > 0;
+  // El foco estaba en el botón que se acaba de quitar
+  document.getElementById('mis-estaciones').focus();
+}
+
 async function cambiarInscripcion(boton) {
   const { estacionId, nombre } = boton.dataset;
   const inscrita = boton.dataset.inscrita === 'true';
@@ -52,7 +59,9 @@ async function cambiarInscripcion(boton) {
       url: `/estaciones/${estacionId}/inscripcion`,
       timeout: TIEMPO_MAXIMO_MS,
     });
-    pintarBoton(boton, !inscrita);
+    if ('quitarAlDesinscribir' in lista.dataset) quitarFila(boton);
+    else pintarBoton(boton, !inscrita);
+
     mostrar(
       mensajeEstado,
       inscrita

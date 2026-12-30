@@ -1,6 +1,39 @@
 <section class="px-4 py-10 lg:px-16 lg:py-16">
   <h1 class="text-4xl lg:text-5xl">Hola, {{nombre}}</h1>
-  <p class="mt-2 text-lg">Muy pronto verás aquí tus estaciones y tus bicis...</p>
+
+  <h2 id="mis-estaciones" tabindex="-1" class="mt-8 text-3xl">Mis estaciones</h2>
+
+  {{#if error}}
+    <div role="alert" class="alert alert-error mt-6">
+      <span>{{error}}</span>
+    </div>
+  {{else}}
+    {{#if estaciones}}
+      <div class="sticky top-2 z-10 mt-6">
+        <div role="status"><p id="mensaje-estado" class="alert alert-success empty:hidden"></p></div>
+        <div role="alert"><p id="mensaje-error" class="alert alert-error empty:hidden"></p></div>
+      </div>
+      <script defer src="https://cdn.jsdelivr.net/npm/axios@1.23.0/dist/axios.min.js"></script>
+      <script defer src="/js/estaciones.js"></script>
+      <ul id="lista-estaciones" data-quitar-al-desinscribir class="mt-6 grid gap-4 lg:grid-cols-3">
+        {{#each estaciones}}
+          <li class="flex flex-col gap-3 rounded-box border border-base-300 p-4">
+            <h3 class="text-2xl">{{titulo}}</h3>
+            {{#if aviso}}
+              <p>{{aviso}}</p>
+            {{else}}
+              <p class="flex gap-2">
+                <span class="badge {{#if libres}}badge-success{{else}}badge-warning{{/if}}">{{#if libres}}Huecos: {{libres}}{{else}}Sin huecos{{/if}}</span>
+                <span class="badge {{#if bicis}}badge-success{{else}}badge-warning{{/if}}">{{#if bicis}}Bicis: {{bicis}}{{else}}Sin bicis{{/if}}</span>
+              </p>
+            {{/if}}
+            {{> botonInscripcion inscrita=true nombre=titulo}}
+          </li>
+        {{/each}}
+      </ul>
+    {{/if}}
+    <p id="sin-estaciones" class="mt-6"{{#if estaciones}} hidden{{/if}}>No tienes estaciones inscritas.</p>
+  {{/if}}
 
   <form method="post" action="/logout" class="mt-8">
     <button type="submit" class="btn btn-primary">Salir</button>
