@@ -1,0 +1,121 @@
+@pasarela = http://localhost:3000
+@murcia = 3f1c2a4b-5d6e-4f70-8a9b-0c1d2e3f4a5b
+@cartagena = 7a8b9c0d-1e2f-4a3b-9c4d-5e6f7a8b9c0d
+@noExiste = 9b2e4c6a-1d3f-4a5b-8c7d-6e5f4a3b2c1d
+
+### 1. Estación con un solo hueco para las pruebas (201 Created)
+# @name estacion
+POST {{pasarela}}/estaciones
+Content-Type: application/json
+
+{
+  "gestorId": "{{murcia}}",
+  "plan": "BASICO",
+  "nombre": "Estación de prueba",
+  "capacidad": 1,
+  "lat": 37.99,
+  "lon": -1.13
+}
+
+### 2. Alta válida (201 Created: DISPONIBLE y con el código en mayúsculas)
+# Para repetirla, cambia el código: es único dentro del gestor
+# @name bicicleta
+POST {{pasarela}}/bicicletas
+Content-Type: application/json
+
+{
+  "gestorId": "{{murcia}}",
+  "plan": "BASICO",
+  "codigo": "mu-001",
+  "modelo": "Urbana 3",
+  "estacionId": "{{estacion.response.body.id}}"
+}
+
+### 3. Código repetido (409 Conflict - CODIGO_BICICLETA_REPETIDO)
+POST {{pasarela}}/bicicletas
+Content-Type: application/json
+
+{
+  "gestorId": "{{murcia}}",
+  "plan": "BASICO",
+  "codigo": "MU-001",
+  "modelo": "Urbana 3",
+  "estacionId": "{{estacion.response.body.id}}"
+}
+
+### 4. Estación sin huecos (409 Conflict - ESTACION_SIN_HUECOS)
+POST {{pasarela}}/bicicletas
+Content-Type: application/json
+
+{
+  "gestorId": "{{murcia}}",
+  "plan": "BASICO",
+  "codigo": "MU-002",
+  "modelo": "Urbana 3",
+  "estacionId": "{{estacion.response.body.id}}"
+}
+
+### 5. Estación que no existe (404 Not Found - ESTACION_NO_ENCONTRADA)
+POST {{pasarela}}/bicicletas
+Content-Type: application/json
+
+{
+  "gestorId": "{{murcia}}",
+  "plan": "BASICO",
+  "codigo": "MU-003",
+  "modelo": "Urbana 3",
+  "estacionId": "{{noExiste}}"
+}
+
+### 6. Estación de otro gestor (404: no se revela que existe)
+POST {{pasarela}}/bicicletas
+Content-Type: application/json
+
+{
+  "gestorId": "{{cartagena}}",
+  "plan": "BASICO",
+  "codigo": "CT-001",
+  "modelo": "Urbana 3",
+  "estacionId": "{{estacion.response.body.id}}"
+}
+
+### 7. Código con caracteres no admitidos (400 Bad Request - CODIGO_BICICLETA_CARACTERES_INVALIDOS)
+POST {{pasarela}}/bicicletas
+Content-Type: application/json
+
+{
+  "gestorId": "{{murcia}}",
+  "plan": "BASICO",
+  "codigo": "MU 004",
+  "modelo": "Urbana 3",
+  "estacionId": "{{estacion.response.body.id}}"
+}
+
+### 8. Cuerpo mal formado (400 Bad Request - ValidationPipe)
+POST {{pasarela}}/bicicletas
+Content-Type: application/json
+
+{
+  "gestorId": "murcia",
+  "plan": "ORO",
+  "codigo": "",
+  "estacionId": "abc"
+}
+
+### 9. Bicicletas de la estación (200)
+GET {{pasarela}}/estaciones/{{estacion.response.body.id}}/bicicletas?gestorId={{murcia}}
+
+### 10. Bicicletas de una estación que no existe (404)
+GET {{pasarela}}/estaciones/{{noExiste}}/bicicletas?gestorId={{murcia}}
+
+### 11. Detalle de la bicicleta de la petición 2 (200)
+GET {{pasarela}}/bicicletas/{{bicicleta.response.body.id}}?gestorId={{murcia}}
+
+### 12. La misma bicicleta pedida por otro gestor (404: no se revela que existe)
+GET {{pasarela}}/bicicletas/{{bicicleta.response.body.id}}?gestorId={{cartagena}}
+
+### 13. Detalle sin gestorId (400)
+GET {{pasarela}}/bicicletas/{{bicicleta.response.body.id}}
+
+# El límite del plan Básico (409 - LIMITE_BICICLETAS_ALCANZADO) salta con la bicicleta
+# 101 del gestor. Está cubierto en bicicleta.pg.repository.int-spec.ts.
