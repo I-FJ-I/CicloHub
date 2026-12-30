@@ -53,3 +53,23 @@ export class EmailYaRegistradoError implements DomainError {
   readonly codigo = 'EMAIL_YA_REGISTRADO';
   readonly mensaje = 'No hemos podido crear la cuenta';
 }
+
+export class EstacionIdInvalidoError implements DomainError {
+  readonly codigo = 'ESTACION_ID_INVALIDO';
+  readonly mensaje = 'El identificador de la estación no es válido.';
+}
+
+export class EstacionNoEncontradaError implements DomainError {
+  readonly codigo = 'ESTACION_NO_ENCONTRADA';
+  readonly mensaje = 'Esta estación ya no existe.';
+}
+
+export class PasarelaNoDisponibleError implements DomainError {
+  readonly codigo = 'PASARELA_NO_DISPONIBLE';
+  readonly mensaje = 'No hemos podido consultar las estaciones.';
+}
+
+export class DisponibilidadNoCalculadaError implements DomainError {
+  readonly codigo = 'DISPONIBILIDAD_NO_CALCULADA';
+  readonly mensaje = 'Aún no sabemos cuántos huecos y bicis tiene.';
+}
