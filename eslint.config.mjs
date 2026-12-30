@@ -3,12 +3,14 @@ import eslint from '@eslint/js';
 import eslintPluginPrettierRecommended from 'eslint-plugin-prettier/recommended';
 import globals from 'globals';
 import tseslint from 'typescript-eslint';
+import jestDom from 'eslint-plugin-jest-dom';
+import testingLibrary from 'eslint-plugin-testing-library';
 
 /**
  * Reglas de la guía de estilo de Airbnb (https://github.com/airbnb/javascript).
  * El paquete eslint-config-airbnb-base es legacy y no admite la flat config,
- * así que se activan a mano las reglas de la guía que no son de formato (el 
- * formato es de Prettier). El número indica la sección de la guía. En TypeScript 
+ * así que se activan a mano las reglas de la guía que no son de formato (el
+ * formato es de Prettier). El número indica la sección de la guía. En TypeScript
  * se usa la versión de typescript-eslint de la regla.
  */
 const reglasAirbnb = {
@@ -89,6 +91,7 @@ export default tseslint.config(
   ...tseslint.configs.recommendedTypeChecked,
   eslintPluginPrettierRecommended,
   {
+    files: ['**/*.ts'],
     languageOptions: {
       globals: { ...globals.node, ...globals.jest },
       sourceType: 'commonjs',
@@ -117,5 +120,22 @@ export default tseslint.config(
       'max-classes-per-file': 'off',
       'no-await-in-loop': 'off',
     },
+  },
+  // Scripts del navegador
+  {
+    files: ['apps/*/src/presentation/public/js/**/*.js'],
+    extends: [tseslint.configs.disableTypeChecked],
+    languageOptions: {
+      sourceType: 'script',
+      globals: { ...globals.browser, axios: 'readonly' },
+    },
+  },
+  // Tests de los scripts de navegador
+  {
+    files: ['apps/*/test/navegador/**/*.ts'],
+    extends: [
+      testingLibrary.configs['flat/dom'],
+      jestDom.configs['flat/recommended']
+    ],
   },
 );
