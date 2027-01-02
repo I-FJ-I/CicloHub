@@ -8,8 +8,12 @@ import {
   Post,
   Req,
   UseGuards,
+  Get,
+  Header,
+  Query,
+  Res,
 } from '@nestjs/common';
-import type { Request } from 'express';
+import type { Request, Response } from 'express';
 import {
   EstacionesService,
   type ErrorInscribir,
@@ -37,6 +41,29 @@ export interface EstadoInscripcion {
 @UseGuards(SessionGuard)
 export class EstacionesController {
   constructor(private readonly estaciones: EstacionesService) {}
+
+  @Get()
+  @Header('Cache-Control', 'no-store')
+  async listar(
+    @Query('nombre') filtro: string | undefined,
+    @Req() req: Request,
+    @Res() res: Response,
+  ): Promise<void> {
+    const nombre = typeof filtro === 'string' ? filtro.trim() : '';
+    const r = await this.estaciones.listar(transportistaDe(req), nombre);
+    if (!r.ok) {
+      return res.status(ESTADO_HTTP[r.error.codigo]).render('estaciones', {
+        titulo: 'Estaciones',
+        nombre,
+        error: r.error.mensaje,
+      });
+    }
+    res.render('estaciones', {
+      titulo: 'Estaciones',
+      nombre,
+      estaciones: r.value,
+    });
+  }
 
   @Post(':id/inscripcion')
   @HttpCode(HttpStatus.OK)

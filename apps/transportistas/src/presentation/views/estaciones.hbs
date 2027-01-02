@@ -1,0 +1,54 @@
+<section class="px-4 py-10 lg:px-16 lg:py-16">
+  <h1 class="text-4xl lg:text-5xl">Elige tus estaciones</h1>
+  <p class="mt-2 text-lg">Apúntate a las estaciones para tenerlas disponibles en tu panel.</p>
+
+  <form
+    method="get"
+    action="/estaciones"
+    role="search"
+    class="mt-6 flex max-w-xl flex-col gap-3 lg:flex-row lg:items-end"
+  >
+    <div class="flex grow flex-col gap-1">
+      <label for="nombre" class="font-semibold">Nombre de la estación</label>
+      <input
+        id="nombre"
+        name="nombre"
+        type="search"
+        class="input w-full border-base-content"
+        value="{{nombre}}"
+      />
+    </div>
+    <button type="submit" class="btn btn-primary">Buscar</button>
+  </form>
+
+  {{#if error}}
+    <div role="alert" class="alert alert-error mt-8">
+      <span>{{error}}</span>
+    </div>
+  {{else if estaciones}}
+    <div class="sticky top-2 z-10 mt-6">
+      <div role="status"><p id="mensaje-estado" class="alert alert-success empty:hidden"></p></div>
+      <div role="alert"><p id="mensaje-error" class="alert alert-error empty:hidden"></p></div>
+    </div>
+
+    <script defer src="https://cdn.jsdelivr.net/npm/axios@1.23.0/dist/axios.min.js"></script>
+    <script defer src="/js/estaciones.js"></script>
+
+    <ul id="lista-estaciones" class="mt-8 grid gap-4 lg:grid-cols-3">
+      {{#each estaciones}}
+        <li class="flex flex-col gap-3 rounded-box border border-base-300 p-4">
+          <h2 class="text-2xl">{{nombre}}</h2>
+          <p>Capacidad para {{capacidad}} bicis.</p>
+          {{> botonInscripcion}}
+        </li>
+      {{/each}}
+    </ul>
+  {{else if nombre}}
+    <p class="mt-8">
+      No hay ninguna estación con «{{nombre}}». Prueba con otro nombre o
+      <a class="link font-semibold" href="/estaciones">míralas todas</a>.
+    </p>
+  {{else}}
+    <p class="mt-8">Todavía no hay estaciones. Vuelve a intentarlo más adelante.</p>
+  {{/if}}
+</section>

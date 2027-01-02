@@ -204,13 +204,14 @@ describe('Sesión (e2e)', () => {
       expect(text).not.toContain('action="/logout"');
     });
 
-    it('con sesión ofrece Panel y Salir', async () => {
+    it('con sesión ofrece Panel, Estaciones y  Salir', async () => {
       const agente = request.agent(servidor());
       await agente.post('/login').type('form').send(datos).expect(302);
 
       const { text } = await agente.get('/').expect(200);
 
       expect(text).toContain('href="/panel"');
+      expect(text).toContain('href="/estaciones"');
       expect(text).toContain('<form method="post" action="/logout">');
       expect(text).not.toContain('href="/login"');
       expect(text).not.toContain('href="/registro"');
