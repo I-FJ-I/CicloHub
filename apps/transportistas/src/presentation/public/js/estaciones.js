@@ -79,5 +79,6 @@ async function cambiarInscripcion(boton) {
 lista.addEventListener('click', (evento) => {
   const boton = evento.target.closest('button');
   if (!boton || boton.getAttribute('aria-disabled') === 'true') return;
-  cambiarInscripcion(boton);
+  // se usa void para no esperar a la promesa que devuelve el método
+  void cambiarInscripcion(boton);
 });
